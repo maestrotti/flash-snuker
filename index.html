@@ -41,7 +41,7 @@ button,select,input{font:inherit}
 <button class="b" id="res" style="width:100%;font-size:12px;padding:5px">Predaj frejm</button>
 </div>
 <button class="b" id="again">Nova partija</button>
-<div id="lobby"><div id="lg">FLASH</div><div id="ls">d.o.o. Goražde · snuker klub</div>
+<div id="lobby"><div id="lg">FLASH</div><div id="ls">d.o.o. Goražde · snuker klub · v4</div>
 <input id="nm" class="b" placeholder="Tvoje ime" maxlength="14">
 <div style="display:flex;gap:6px;width:250px"><select id="sv" class="b" style="flex:1;min-width:0"><option value="0">Zvuk kugle: puni tok</option><option value="1">Zvuk kugle: tvrdi tok</option><option value="2">Zvuk kugle: suhi klik</option><option value="3">Zvuk kugle: mekani</option></select><button class="b" id="ts" style="min-width:0;padding:6px 12px">🔊</button></div>
 <div id="hostui" style="display:contents">
@@ -240,10 +240,10 @@ function onNetUp(){if(mode=='host'){const web=/^https?:$/.test(location.protocol
  else if(mode=='guest'&&!G){let n=0;const hi=()=>{if(G&&curGid>=0){clearInterval(helloT);return}send({t:'hello',name:names[1]});if(++n>1)st('Čekam domaćina… ('+n+')');if(n>60){clearInterval(helloT);st('Domaćin se ne javlja. Provjeri da je soba još otvorena.')}};hi();clearInterval(helloT);helloT=setInterval(hi,2000)}}
 function hostRoom(){names[0]=$('nm').value||'Igrač 1';cloth=$('cl').value;CALL=+$('cm').value;mode='host';curGid=-1;G=null;const r='flash-'+rnd();
  const web=/^https?:$/.test(location.protocol),link=location.origin+location.pathname+'?r='+r;
- $('li').value=web?link:r;$('lk').style.display='block';
+ $('li').value=web?link:r;$('lk').style.display='block';$('hostui').style.display='none';$('codeui').style.display='none';$('tip').style.display='none';$('lobby').scrollTop=0;
  st(web?'Spajam se na server…':'⚠ Fajl je otvoren lokalno pa link ne radi. Prijatelj može ući s kodom: '+r);netStart(r)}
 function joinRoom(code){code=(code||'').trim().toLowerCase();if(!code){st('Upiši kod sobe');return}
- if(!code.startsWith('flash-'))code='flash-'+code;names[1]=$('nm').value||'Gost';mode='guest';curGid=-1;G=null;st('Spajam se na server…');netStart(code)}
+ if(!code.startsWith('flash-'))code='flash-'+code;names[1]=$('nm').value||'Gost';mode='guest';curGid=-1;G=null;st('Spajam se na server…');$('hostui').style.display='none';$('codeui').style.display='none';$('jn').style.display='none';$('tip').style.display='none';$('lobby').scrollTop=0;netStart(code)}
 function begin(m){mode=m;$('lobby').style.display='none';$('again').style.display='none';newGame();resize();
  try{document.documentElement.requestFullscreen().then(()=>screen.orientation.lock('landscape')).catch(()=>{});navigator.wakeLock&&navigator.wakeLock.request('screen').catch(()=>{})}catch(e){}}
 document.addEventListener('visibilitychange',()=>{if(!document.hidden){CL.forEach(c=>c.kick());if(mode=='guest'&&G)send({t:'need',gid:curGid})}});
