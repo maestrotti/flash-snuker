@@ -27,12 +27,21 @@ button,select,input{font:inherit}
 #lobby{touch-action:pan-y}
 #rot{position:fixed;inset:0;background:#0a0d0b;z-index:9;display:none;align-items:center;justify-content:center;text-align:center;font-size:20px;padding:30px}
 @media (orientation:portrait){#rot{display:flex}}
-#sn{position:fixed;left:calc(68px + env(safe-area-inset-left));top:44px;padding:4px 8px;font-size:15px}
+input{-webkit-user-select:text;user-select:text}
+#cbox{position:fixed;left:50%;top:6px;transform:translateX(-50%);width:min(440px,92vw);background:#0f1a14f2;border:1px solid #3b5a47;border-radius:14px;padding:8px;z-index:6;display:none;box-shadow:0 6px 24px #000a}
+#cbox .row{display:flex;gap:6px}#cin{flex:1;min-width:0}
+#emo{display:flex;flex-wrap:wrap;gap:2px;margin-top:6px;justify-content:center}#emo button{background:none;border:0;font-size:24px;padding:2px 4px;line-height:1.1}
+.bub{position:fixed;top:86px;max-width:min(300px,38vw);background:#fffbe8;color:#222;border-radius:14px;padding:6px 11px;font-size:16px;font-weight:600;z-index:4;opacity:0;transition:opacity .35s,transform .35s;transform:translateY(-6px);pointer-events:none;box-shadow:0 3px 12px #0008;word-wrap:break-word}
+.bub.on{opacity:1;transform:none}.bub:before{content:"";position:absolute;top:-7px;border:7px solid transparent;border-top:0;border-bottom-color:#fffbe8}
+#cb0{left:calc(72px + env(safe-area-inset-left))}#cb0:before{left:18px}#cb1{right:calc(122px + env(safe-area-inset-right))}#cb1:before{right:18px}
+#cht.new{background:#b3261e}
 </style></head><body>
 <canvas id="c"></canvas>
 <div id="pow"><div id="pf"></div><div id="pt">0</div><div id="ph">povuci ↓<br>pusti = udar</div></div>
-<button class="b" id="sn">🔊</button>
+<div class="bub" id="cb0"></div><div class="bub" id="cb1"></div>
+<div id="cbox"><div class="row"><input id="cin" class="b" maxlength="60" placeholder="Napiši poruku…" enterkeyhint="send"><button class="b" id="csend">Pošalji</button><button class="b" id="cx">✕</button></div><div id="emo"></div></div>
 <div id="side">
+<div class="r"><button class="b" id="sn">🔊</button><button class="b" id="cht">💬</button></div>
 <canvas id="sp" width="200" height="200"></canvas>
 <div class="r"><button class="b" id="fl">⟲</button><button class="b" id="fr">⟳</button></div>
 <button class="b" id="mv">Postavljam bijelu</button>
@@ -41,7 +50,7 @@ button,select,input{font:inherit}
 <button class="b" id="res" style="width:100%;font-size:12px;padding:5px">Predaj frejm</button>
 </div>
 <button class="b" id="again">Nova partija</button>
-<div id="lobby"><div id="lg">FLASH</div><div id="ls">d.o.o. Goražde · snuker klub · v4</div>
+<div id="lobby"><div id="lg">FLASH</div><div id="ls">d.o.o. Goražde · snuker klub · v6</div>
 <input id="nm" class="b" placeholder="Tvoje ime" maxlength="14">
 <div style="display:flex;gap:6px;width:250px"><select id="sv" class="b" style="flex:1;min-width:0"><option value="0">Zvuk kugle: puni tok</option><option value="1">Zvuk kugle: tvrdi tok</option><option value="2">Zvuk kugle: suhi klik</option><option value="3">Zvuk kugle: mekani</option></select><button class="b" id="ts" style="min-width:0;padding:6px 12px">🔊</button></div>
 <div id="hostui" style="display:contents">
@@ -179,7 +188,8 @@ function applySnap(s,quiet){s.b.forEach((a,i)=>{const b=B[i];b.x=a[0];b.y=a[1];b
  if(!quiet){G.msg=s.m||'';G.msgT=s.m?3:0;U.placing=G.inHand;autoAim()}}
 const sameSnap=(a,b)=>a.k==b.k&&a.tn==b.tn&&a.ov==b.ov&&a.sc[0]==b.sc[0]&&a.sc[1]==b.sc[1]&&a.b.every((x,i)=>x[2]==b.b[i][2]&&Math.abs(x[0]-b.b[i][0])<.5&&Math.abs(x[1]-b.b[i][1])<.5);
 const NETM=()=>mode=='host'||mode=='guest';
-function finish(){G.shooting=false;G.shotCall=-1;U.call=-1;judge();G.k++;
+function finish(){G.shooting=false;G.shotCall=-1;U.call=-1;const wasT=G.turn;judge();G.k++;
+ if(mode=='cpu'&&Math.random()<.18){if(/FAUL/.test(G.msg))CQ.push({w:1,t:wasT==1?pick(['😬','🤦','😡']):pick(['😏','🍀','👏'])});else if(G.brk>=15&&wasT==1)CQ.push({w:1,t:pick(['😎','🔥','🐐'])})}
  if(NETM()){send({t:'ack',k:G.k,gid:curGid});if(mode=='host')pubState()}
  afterShot()}
 function afterShot(){if(!G||G.shooting||G.stroke)return;
@@ -230,6 +240,7 @@ function onMsg(m){
   if(m.k<G.k){send({t:'ack',k:G.k,gid:curGid});return}
   RQ[m.k]=m.s;if(m.k>G.k){if(mode=='guest')send({t:'need',gid:curGid});return}
   afterShot()}
+ else if(m.t=='chat'){if(m.gid===curGid)CQ.push({w:mode=='host'?1:0,t:String(m.x||'').slice(0,60)})}
  else if(m.t=='ack'){if(m.gid===curGid)peerK=Math.max(peerK,m.k)}
  else if(m.t=='need'){if(mode=='host')pubState()}
  else if(m.t=='resign'&&mode=='host'&&G&&m.gid===curGid){resign(1);pubState()}
@@ -321,6 +332,19 @@ async function aiTurn(){aiBusy=true;try{await sleep(700);if(!aiOk())return;const
  for(let i=1;i<=26;i++){const e=i/26;U.a=a0+d*(1-Math.pow(1-e,3));U.p=p*e;setBar();await sleep(30)}
  await sleep(380);if(!aiOk())return;U.call=pl.call;U.a=a;
  G.stroke={t:0,s:{cx:B[0].x,cy:B[0].y,a,p,ox:pl.ox,oy:pl.oy,call:pl.call}}}finally{aiBusy=false;aiShow=false}}
+/* ---------- chat sa smajlićima: poruka se pokaže kad se potez završi ---------- */
+const EMO=['😀','😂','🤣','😎','😏','😡','🤬','😭','😱','🤔','🙄','😴','👍','👎','👏','🔥','🍀','💪','🙏','🎱','🍺','☕','🐐','🤡'];
+const CQ=[],cbT=[0,0];
+$('emo').innerHTML=EMO.map(e=>'<button>'+e+'</button>').join('');
+$('emo').onclick=e=>{if(e.target.tagName!='BUTTON')return;const i=$('cin');i.value=(i.value+e.target.textContent).slice(0,60);i.focus()};
+function chatOpen(o){$('cbox').style.display=o?'block':'none';$('cht').classList.remove('new');if(o)setTimeout(()=>$('cin').focus(),50)}
+function chatSend(){const t=$('cin').value.trim();if(!t)return;$('cin').value='';chatOpen(false);const w=mode=='guest'?1:0;
+ CQ.push({w,t});if(NETM())send({t:'chat',x:t,gid:curGid});else if(mode=='cpu'&&Math.random()<.6)setTimeout(()=>CQ.push({w:1,t:pick(['😎','😂','🤔','👍','🙄','🍀','😏','🐐'])}),1200+Math.random()*1500)}
+$('cht').onclick=()=>chatOpen($('cbox').style.display!='block');$('cx').onclick=()=>chatOpen(false);$('csend').onclick=chatSend;
+$('cin').onkeydown=e=>{if(e.key=='Enter'){e.preventDefault();chatSend()}};
+function chatTick(now){if(!G||G.shooting||G.stroke)return;for(let i=0;i<CQ.length;i++){const m=CQ[i];if(now<cbT[m.w])continue;CQ.splice(i,1);
+  const el=$('cb'+m.w);el.textContent=m.t;el.classList.add('on');cbT[m.w]=now+4500;clearTimeout(el._t);el._t=setTimeout(()=>el.classList.remove('on'),4200);
+  if(m.w!==myIdx()&&$('cbox').style.display!='block'&&NETM()){$('cht').classList.add('new');setTimeout(()=>$('cht').classList.remove('new'),3000)}break}}
 /* ---------- UI ---------- */
 const canAct=()=>G&&!G.over&&!G.shooting&&!G.stroke&&!G.wait&&(mode=='solo'||G.turn==myIdx());
 function place(x,y){let nx=Math.min(x,BX),dx=nx-BX,dy=y-H/2,d=Math.hypot(dx,dy);if(d>D-R){nx=BX+dx*(D-R)/d;y=H/2+dy*(D-R)/d}
@@ -457,9 +481,9 @@ function loop(t){requestAnimationFrame(loop);const fd=Math.min(.05,(t-last)/1000
  if(G.msgT>0)G.msgT-=fd;if(banner){banner.l-=fd;if(banner.l<=0)banner=null}
  if(G.turn!==lastTurn){lastTurn=G.turn}
  if(G.stroke){G.stroke.t+=fd;if(G.stroke.t>=.11){const s=G.stroke.s;G.stroke=null;s.st=snap();
-   if(NETM()){lastShot={k:G.k,s};lastShotT=t;send({t:'shot',k:G.k,gid:curGid,s})}applyShot(s);resetP()}}
+   if(NETM()){lastShot={k:G.k,s};lastShotT=t;send({t:'shot',k:G.k,gid:curGid,s})}applyShot(s);resetP();U.ox=U.oy=0;spin()}}
  if(G.shooting){const fast=RQ[G.k+1]?3:1;G.acc+=fd*fast;let n=0;while(G.acc>=DT&&n<16*fast){step(DT);G.acc-=DT;n++;if(!moving())break}if(!moving()){G.acc=0;finish()}}
- rollUpd();
+ rollUpd();chatTick(t);
  if(NETM()&&lastShot&&peerK<=lastShot.k&&t-lastShotT>2500){lastShotT=t;send({t:'shot',k:lastShot.k,gid:curGid,s:lastShot.s})}
  if(mode=='cpu'&&!aiBusy&&aiOk())aiTurn();
  draw(fd)}
