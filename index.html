@@ -1,0 +1,274 @@
+<!DOCTYPE html>
+<html lang="bs"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<meta name="theme-color" content="#0a0d0b"><link rel="manifest" href="manifest.json"><link rel="apple-touch-icon" href="icon-192.png"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><title>Flash d.o.o. Goražde – Snuker</title>
+<style>
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent;user-select:none;-webkit-user-select:none}
+html,body{margin:0;height:100%;background:#0a0d0b;color:#eee;font:14px system-ui,sans-serif;overflow:hidden;touch-action:none;position:fixed;inset:0;width:100%;overscroll-behavior:none}
+#c{position:fixed;inset:0;width:100%;height:100%}
+button,select,input{font:inherit}
+.b{background:#1d2a22;color:#fff;border:1px solid #3b5a47;border-radius:10px;padding:9px 12px}
+.b:active{background:#2f4a3a}
+#pow{position:fixed;left:calc(6px + env(safe-area-inset-left));top:44px;bottom:calc(20px + env(safe-area-inset-bottom));width:56px;border-radius:14px;background:#111a15;border:1px solid #3b5a47;overflow:hidden;touch-action:none}#pow:before{content:"";position:absolute;inset:0;background:linear-gradient(180deg,#2ecc71,#f1c40f,#e74c3c);opacity:.18}#ph{position:absolute;left:0;right:0;bottom:6px;text-align:center;font-size:10px;line-height:1.2;opacity:.7;pointer-events:none}
+#pf{position:absolute;inset:0;background:linear-gradient(180deg,#2ecc71,#f1c40f,#e74c3c);clip-path:inset(0 0 100% 0)}
+#pt{position:absolute;left:0;right:0;top:46%;text-align:center;font-weight:800;font-size:18px;text-shadow:0 0 4px #000;pointer-events:none}
+#side{position:fixed;right:calc(6px + env(safe-area-inset-right));top:44px;width:108px;display:flex;flex-direction:column;gap:5px;align-items:center}
+#sp{width:100px;height:100px}
+#side .r{display:flex;gap:5px;width:100%}#side .r .b{flex:1;padding:6px 0;font-size:18px}
+#go{width:100%;padding:13px 0;font-weight:800;background:#b3261e;border-color:#e74c3c;letter-spacing:1px}
+#mv{width:100%;font-size:12px;padding:6px 2px;display:none}
+#again{position:fixed;left:50%;top:62%;transform:translateX(-50%);display:none;z-index:3;font-weight:700}
+#lobby{position:fixed;inset:0;background:radial-gradient(#124a2b,#06130c);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:9px;z-index:5;text-align:center;padding:10px;overflow:auto}
+#lg{font:900 54px/1 Georgia,serif;letter-spacing:6px;color:#ffd54a;text-shadow:0 0 14px #ff9d00,0 0 34px #ff6a00}
+#ls{opacity:.85;margin-bottom:6px}#lobby .b{min-width:250px}#st{min-height:20px;color:#9fe0b4}
+#lk{display:none}#li{width:270px;font-size:12px}
+#go{display:none}#tip{font-size:11px;opacity:.6;max-width:300px}
+@media (max-height:520px){#lobby{gap:5px;justify-content:flex-start;padding-top:8px}#lg{font-size:36px;letter-spacing:4px}#ls{margin-bottom:0;font-size:12px}#lobby .b{padding:6px 10px;min-width:230px}}
+#lobby{touch-action:pan-y}
+#rot{position:fixed;inset:0;background:#0a0d0b;z-index:9;display:none;align-items:center;justify-content:center;text-align:center;font-size:20px;padding:30px}
+@media (orientation:portrait){#rot{display:flex}}
+#sn{position:fixed;left:calc(68px + env(safe-area-inset-left));top:44px;padding:4px 8px;font-size:15px}
+</style></head><body>
+<canvas id="c"></canvas>
+<div id="pow"><div id="pf"></div><div id="pt">0</div><div id="ph">povuci ↓<br>pusti = udar</div></div>
+<button class="b" id="sn">🔊</button>
+<div id="side">
+<canvas id="sp" width="200" height="200"></canvas>
+<div class="r"><button class="b" id="fl">⟲</button><button class="b" id="fr">⟳</button></div>
+<button class="b" id="mv">Postavljam bijelu</button>
+<button class="b" id="go">UDARI</button>
+<button class="b" id="res" style="width:100%;font-size:12px;padding:5px">Predaj frejm</button>
+</div>
+<button class="b" id="again">Nova partija</button>
+<div id="lobby"><div id="lg">FLASH</div><div id="ls">d.o.o. Goražde · snuker klub</div>
+<input id="nm" class="b" placeholder="Tvoje ime" maxlength="14">
+<div id="hostui" style="display:contents">
+<select id="cl" class="b"><option value="fast">Podloga: brza (profesionalna)</option><option value="mid">Podloga: srednja</option><option value="slow">Podloga: spora (stara)</option></select>
+<button class="b" id="mk">🎱 Napravi sobu i pošalji link</button>
+<button class="b" id="so">Igraj sam (isti telefon)</button></div>
+<button class="b" id="jn" style="display:none">🚪 Uđi u klub</button>
+<div id="codeui" style="display:contents"><input id="cd" class="b" placeholder="ili upiši kod sobe" maxlength="16" style="text-align:center"><button class="b" id="jc">Uđi s kodom</button></div>
+<div id="st"></div>
+<div id="tip">Za pun ekran bez traka: u Chromeu meni ⋮ → „Dodaj na početni ekran".</div>
+<div id="lk"><input id="li" class="b" readonly><div style="margin-top:6px"><button class="b" id="cp" style="min-width:0">Kopiraj</button> <button class="b" id="sh" style="min-width:0">Pošalji</button></div></div>
+</div>
+<div id="rot">📱↻<br>Okreni telefon u položeni (landscape) režim</div>
+<script>
+const $=i=>document.getElementById(i),cv=$('c'),ctx=cv.getContext('2d'),spc=$('sp'),sx2=spc.getContext('2d');
+const W=1100,H=550,R=8.5,F=34,BX=227,D=90,DT=1/240,MAXV=2600;
+const SP={2:[BX,H/2+D],3:[BX,H/2-D],4:[BX,H/2],5:[W/2,H/2],6:[W*.75,H/2],7:[W-100,H/2]};
+const COL={0:'#f4f4ea',1:'#c8141c',2:'#f2d21b',3:'#1f8f3a',4:'#7a4a1e',5:'#1f5fd0',6:'#ff7fb0',7:'#15151a'};
+const NM={1:'crvena',2:'žuta',3:'zelena',4:'smeđa',5:'plava',6:'roza',7:'crna'};
+const CLOTH={fast:560,mid:760,slow:1000};
+const PK=[[0,0,21],[W,0,21],[0,H,21],[W,H,21],[W/2,0,19],[W/2,H,19]];
+let G,B=[],ev,P=[],TX=[],banner=null,lastTurn=null,fall=[],shake=0,mode='solo',names=['Igrač 1','Igrač 2'],cloth='fast',peer,conn,mute=0,dpr=1,cw,ch,sc=1,offX=0,offY=0,tbl,tk=1,AC,CA=560;
+const U={a:0,p:0,ox:0,oy:0,placing:true,dn:false};
+const myIdx=()=>mode=='host'?0:mode=='guest'?1:-1;
+/* ---------- zvuk ---------- */
+function au(){if(!AC)try{AC=new(window.AudioContext||webkitAudioContext)()}catch(e){}if(AC&&AC.state=='suspended')AC.resume()}
+function tone(f,f2,d,g,t){if(!AC||mute||g<.01)return;const T=AC.currentTime,o=AC.createOscillator(),n=AC.createGain();o.type=t||'sine';o.frequency.setValueAtTime(f,T);o.frequency.exponentialRampToValueAtTime(f2,T+d);n.gain.setValueAtTime(Math.min(.6,g),T);n.gain.exponentialRampToValueAtTime(.001,T+d);o.connect(n);n.connect(AC.destination);o.start(T);o.stop(T+d)}
+function snd(k,v){v=v||0;if(k=='bb'){tone(2200+Math.random()*500,900,.05,v/1600,'triangle');tone(500,300,.04,v/3000)}
+ else if(k=='cu'){tone(190,80,.1,v/1800)}else if(k=='cue'){tone(1100,300,.07,.35,'triangle');tone(160,70,.12,.3)}
+ else if(k=='pot'){tone(260,60,.3,.4);setTimeout(()=>tone(900,500,.06,.15,'triangle'),120)}}
+/* ---------- kugle ---------- */
+function mk(c,x,y){const b={c,x,y,vx:0,vy:0,ws:0,ss:0,ax:1,ay:0,on:true,px:Math.random()*6,py:Math.random()*6};B.push(b);return b}
+function rack(){B=[];mk(0,BX-40,H/2-22);const px=SP[6][0]+2*R+.6,dx=Math.sqrt(3)*R+.3;
+ for(let r=0;r<5;r++)for(let i=0;i<=r;i++)mk(1,px+r*dx,H/2+(i-r/2)*(2*R+.3));
+ for(let c=2;c<=7;c++)mk(c,SP[c][0],SP[c][1])}
+function newGame(){rack();TX=[];banner=null;lastTurn=null;CA=CLOTH[cloth]||560;P=[];fall=[];G={score:[0,0],turn:0,phase:'red',next:2,brk:0,inHand:true,over:false,win:-1,msg:'Razbijanje: postavi bijelu u D i udari',msgT:4,shooting:false,pend:null,wait:false,waitT:0,stroke:null};U.placing=true;U.a=0;U.ox=U.oy=0;spin()}
+const reds=()=>B.filter(b=>b.c==1&&b.on).length;
+const free=(x,y)=>B.every(b=>!b.on||b===B[0]&&0||Math.hypot(b.x-x,b.y-y)>2*R+.5);
+function respot(b){for(const k of [b.c,7,6,5,4,3,2]){const[x,y]=SP[k];if(free(x,y)){b.x=x;b.y=y;b.on=true;b.vx=b.vy=0;return}}
+ for(let x=SP[7][0];x>0;x-=3)if(free(x,H/2)){b.x=x;b.y=H/2;b.on=true;b.vx=b.vy=0;return}}
+/* ---------- fizika ---------- */
+const zx=x=>x<30||x>W-30||Math.abs(x-W/2)<24,zy=y=>y<30||y>H-30;
+function cush(b,ax){const n=Math.abs(ax?b.vy:b.vx);
+ if(ax){b.vy=-b.vy*.78;b.vx*=.98;b.vx+=b.ss*.2*(b.y<H/2?1:-1);b.ay=-b.ay}else{b.vx=-b.vx*.78;b.vy*=.98;b.vy+=b.ss*.2*(b.x<W/2?-1:1);b.ax=-b.ax}
+ b.ss*=.4;b.ws*=.7;snd('cu',n);if(n>600)spark(b.x,b.y,2)}
+function spark(x,y,n){for(let i=0;i<n;i++){const a=Math.random()*6.283,s=40+Math.random()*120;P.push({x,y,vx:Math.cos(a)*s,vy:Math.sin(a)*s,l:.3,m:.3,c:'#fff',r:1.2})}}
+function burst(x,y,c){for(let i=0;i<24;i++){const a=Math.random()*6.283,s=60+Math.random()*280,l=.5+Math.random()*.5;P.push({x,y,vx:Math.cos(a)*s,vy:Math.sin(a)*s,l,m:l,c,r:2+Math.random()*2.5})}P.push({x,y,vx:0,vy:0,l:.5,m:.5,c:'#fff',r:8,ring:1})}
+function pot(b,k){b.on=false;b.vx=b.vy=b.ws=b.ss=0;const p=PK[k];fall.push({c:b.c,x:b.x,y:b.y,px:p[0],py:p[1],t:0});ev.pots.push(b);if(b===B[0])ev.cueIn=true;burst(p[0],p[1],b.c?COL[b.c]:'#fff');P.push({x:p[0],y:p[1],vx:0,vy:0,l:.5,m:.5,c:b.c?COL[b.c]:'#fff',r:34,glow:1});TX.push({x:Math.min(W-40,Math.max(40,p[0])),y:Math.min(H-40,Math.max(40,p[1])),t:0,s:b.c?'+'+b.c:'FAUL',c:b.c?COL[b.c]:'#ff6b5e'});snd('pot');shake=Math.max(shake,3);if(navigator.vibrate)navigator.vibrate(18)}
+function step(dt){const a=CA*dt;
+ for(const b of B){if(!b.on)continue;
+  if(b.ws){const d=b.ws*Math.min(1,dt*5);b.vx+=b.ax*d;b.vy+=b.ay*d;b.ws-=d;if(Math.abs(b.ws)<2)b.ws=0}
+  const v=Math.hypot(b.vx,b.vy);if(v>0){const k=Math.max(0,v-a)/v;b.vx*=k;b.vy*=k;if(v<4&&!b.ws){b.vx=b.vy=0}}
+  b.x+=b.vx*dt;b.y+=b.vy*dt;b.px+=b.vx*dt/R;b.py+=b.vy*dt/R;
+  if(b.y<R&&!zx(b.x)){b.y=R;if(b.vy<0)cush(b,1)}else if(b.y>H-R&&!zx(b.x)){b.y=H-R;if(b.vy>0)cush(b,1)}
+  if(b.x<R&&!zy(b.y)){b.x=R;if(b.vx<0)cush(b,0)}else if(b.x>W-R&&!zy(b.y)){b.x=W-R;if(b.vx>0)cush(b,0)}
+  let k=-1,bd=1e9;for(let i=0;i<6;i++){const d=Math.hypot(b.x-PK[i][0],b.y-PK[i][1]);if(d<bd){bd=d;k=i}}
+  if(bd<PK[k][2]||b.x<-2||b.x>W+2||b.y<-2||b.y>H+2)pot(b,k)}
+ for(let i=0;i<B.length;i++){const p=B[i];if(!p.on)continue;for(let j=i+1;j<B.length;j++){const q=B[j];if(!q.on)continue;
+  const dx=q.x-p.x,dy=q.y-p.y;if(Math.abs(dx)>2*R||Math.abs(dy)>2*R)continue;const d=Math.hypot(dx,dy);if(d>=2*R||d==0)continue;
+  const nx=dx/d,ny=dy/d,ov=2*R-d;p.x-=nx*ov/2;p.y-=ny*ov/2;q.x+=nx*ov/2;q.y+=ny*ov/2;
+  const rv=(p.vx-q.vx)*nx+(p.vy-q.vy)*ny;if(rv>0){const j2=rv*1.96/2;p.vx-=j2*nx;p.vy-=j2*ny;q.vx+=j2*nx;q.vy+=j2*ny;snd('bb',rv);if(rv>500)spark(p.x+nx*R,p.y+ny*R,3);if(rv>900){P.push({x:p.x+nx*R,y:p.y+ny*R,vx:0,vy:0,l:.2,m:.2,c:'#fff',r:3,ring:1});shake=Math.max(shake,Math.min(3,rv/900))}
+   if(!ev.first&&(i==0))ev.first=q}}}}
+const moving=()=>B.some(b=>b.on&&(b.vx||b.vy||b.ws));
+function applyShot(s){const c=B[0];c.x=s.cx;c.y=s.cy;c.on=true;const v=s.p*MAXV,ca=Math.cos(s.a),sa=Math.sin(s.a);
+ c.vx=ca*v;c.vy=sa*v;c.ax=ca;c.ay=sa;c.ws=s.oy*v*.5;c.ss=s.ox*v*.6;ev={first:null,pots:[],cueIn:false};
+ G.shooting=true;G.inHand=false;U.placing=false;G.wait=false;snd('cue');if(v>2000)shake=6}
+/* ---------- pravila ---------- */
+function judge(){const p=G.turn,o=1-p,ph=G.phase,f=ev.first,pots=ev.pots.filter(b=>b.c),cueIn=ev.cueIn;let foul=0,m='';
+ if(!f){foul=1;m='nijedna kugla nije dodirnuta'}
+ else if(ph=='red'&&f.c!=1){foul=1;m='prvo treba crvena'}
+ else if(ph=='col'&&f.c==1){foul=1;m='sad treba boja'}
+ else if(ph=='seq'&&f.c!=G.next){foul=1;m='treba '+NM[G.next]}
+ if(!foul&&cueIn){foul=1;m='bijela u rupi'}
+ if(!foul&&pots.length){
+  if(ph=='red'&&pots.some(b=>b.c!=1)){foul=1;m='boja potopljena umjesto crvene'}
+  if(ph=='col'&&(pots.length>1||pots[0].c!=f.c)){foul=1;m='potopljena pogrešna kugla'}
+  if(ph=='seq'&&(pots.length>1||pots[0].c!=G.next)){foul=1;m='potopljena pogrešna kugla'}}
+ if(foul){const inv=[...(f?[f.c]:[]),...pots.map(b=>b.c)],val=Math.min(7,Math.max(4,...inv.map(c=>c>1?c:1)));
+  G.score[o]+=val;m=`FAUL: ${m} (+${val} za ${names[o]})`;pots.forEach(b=>{if(b.c>1)respot(b)});
+  if(cueIn){const c=B[0];c.on=true;c.x=BX-30;c.y=H/2;c.vx=c.vy=0}G.inHand=cueIn;
+  G.turn=o;G.brk=0;const was=G.phase;G.phase=reds()?'red':'seq';if(G.phase=='seq'&&was!='seq')G.next=2}
+ else if(pots.length){const pts=pots.reduce((s,b)=>s+b.c,0);G.score[p]+=pts;G.brk+=pts;m='+'+pts;
+  if(ph=='red')G.phase='col';
+  else if(ph=='col'){pots.forEach(respot);G.phase=reds()?'red':'seq';if(G.phase=='seq')G.next=2}
+  else{G.next++;if(G.next>7){if(G.score[0]==G.score[1]){respot(B.find(b=>b.c==7));G.next=7;m='Izjednačeno! Crna se vraća';G.turn=o}else{G.over=true;G.win=G.score[0]>G.score[1]?0:1;m='KRAJ FREJMA'}}}}
+ else{G.turn=o;G.brk=0;m='Promašaj';if(ph=='col'){G.phase=reds()?'red':'seq';if(G.phase=='seq')G.next=2}}
+ G.msg=m;G.msgT=4;U.placing=G.inHand}
+function ser(){return{b:B.map(b=>[+b.x.toFixed(2),+b.y.toFixed(2),b.on?1:0]),sc:G.score,tn:G.turn,ph:G.phase,nx:G.next,bk:G.brk,ih:G.inHand,ov:G.over,w:G.win,m:G.msg}}
+function applyState(s){s.b.forEach((a,i)=>{const b=B[i];b.x=a[0];b.y=a[1];b.on=!!a[2];b.vx=b.vy=b.ws=b.ss=0});
+ G.score=s.sc;G.turn=s.tn;G.phase=s.ph;G.next=s.nx;G.brk=s.bk;G.inHand=s.ih;G.over=s.ov;G.win=s.w;G.msg=s.m;G.msgT=4;G.wait=false;G.pend=null;U.placing=G.inHand}
+function finish(){G.shooting=false;
+ if(mode=='guest'){if(G.pend){applyState(G.pend)}else{G.wait=true;G.waitT=0}}
+ else{judge();if(mode=='host')send({t:'sync',s:ser()})}}
+function resign(i){G.over=true;G.win=1-i;G.msg=names[i]+' je predao frejm';G.msgT=5}
+/* ---------- mreža: ntfy.sh relay (radi preko mobilnih podataka, bez WebRTC-a) ---------- */
+const RELAY='https://ntfy.sh/';
+let room=null,me=Math.random().toString(36).slice(2,8),seq=0,es=null,seen=new Set(),helloT=null,joined=false,gid=0,curGid=-1,outQ=Promise.resolve(),esT=null;
+const st=t=>$('st').textContent=t,sleep=ms=>new Promise(r=>setTimeout(r,ms));
+function send(m){if(!room)return;m.f=me;m.n=++seq;const body=JSON.stringify(m);
+ outQ=outQ.then(()=>post(body)).catch(()=>{if(G){G.msg='Slanje nije uspjelo – provjeri internet';G.msgT=4}else st('Slanje nije uspjelo – provjeri internet')})}
+async function post(body){for(let i=0;i<6;i++){try{const r=await fetch(RELAY+room,{method:'POST',body});if(r.ok)return;await sleep(r.status==429?3000:1000)}catch(e){await sleep(1200)}}throw 0}
+function listen(onOpen){clearTimeout(esT);if(es)es.close();es=new EventSource(RELAY+room+'/sse');
+ esT=setTimeout(()=>st('Ne mogu do ntfy.sh. Provjeri internet (VPN ili blokator reklama često blokira).'),9000);
+ es.onopen=()=>{clearTimeout(esT);onOpen&&onOpen();onOpen=null};
+ es.onerror=()=>{if(es.readyState!=1)st('Veza se obnavlja…')};
+ es.onmessage=e=>{let d,m;try{d=JSON.parse(e.data)}catch(x){return}if(d.event!='message')return;try{m=JSON.parse(d.message)}catch(x){return}
+  if(!m||m.f==me)return;const k=m.f+':'+m.n;if(seen.has(k))return;seen.add(k);onMsg(m)}}
+function onMsg(m){
+ if(m.t=='hello'&&mode=='host'){names[1]=m.name||'Gost';if(!joined||curGid<0){joined=true;hostStart()}else{send({t:'start',names,cloth,gid:curGid});send({t:'sync',s:ser()})}}
+ else if(m.t=='start'){if(m.gid!==curGid){curGid=m.gid;names=m.names;cloth=m.cloth;clearInterval(helloT);begin('guest')}}
+ else if(m.t=='shot'){if(G&&!G.shooting&&!G.over)applyShot(m)}
+ else if(m.t=='sync'){if(!G)return;if(G.shooting)G.pend=m.s;else applyState(m.s)}
+ else if(m.t=='resign'&&mode=='host'){resign(1);send({t:'sync',s:ser()})}
+ else if(m.t=='again'&&mode=='host')hostStart()}
+function hostStart(){curGid=gid=Date.now()%1e9;send({t:'start',names,cloth,gid});begin('host')}
+const rnd=()=>Math.random().toString(36).slice(2,8);
+function hostRoom(){names[0]=$('nm').value||'Igrač 1';cloth=$('cl').value;mode='host';joined=false;curGid=-1;room='flash-'+rnd();
+ const web=/^https?:$/.test(location.protocol),link=location.origin+location.pathname+'?r='+room;
+ $('li').value=web?link:room;$('lk').style.display='block';
+ st(web?'Spajam se na relay…':'⚠ Fajl je otvoren lokalno pa link ne radi. Prijatelj može ući s kodom: '+room);
+ listen(()=>st(web?'Spremno! Pošalji link i čekaj da uđe… (kod sobe: '+room+')':'Spremno. Kod sobe: '+room))}
+function joinRoom(code){code=(code||'').trim().toLowerCase();if(!code){st('Upiši kod sobe');return}
+ if(!code.startsWith('flash-'))code='flash-'+code;room=code;names[1]=$('nm').value||'Gost';mode='guest';curGid=-1;st('Spajam se na relay…');
+ listen(()=>{let n=0;const hi=()=>{send({t:'hello',name:names[1]});if(++n>1)st('Čekam domaćina… ('+n+')');if(n>40){clearInterval(helloT);st('Domaćin se ne javlja. Provjeri da je soba još otvorena.')}};hi();helloT=setInterval(hi,3000)})}
+function begin(m){mode=m;$('lobby').style.display='none';$('again').style.display='none';newGame();resize();
+ try{document.documentElement.requestFullscreen().then(()=>screen.orientation.lock('landscape')).catch(()=>{});navigator.wakeLock&&navigator.wakeLock.request('screen').catch(()=>{})}catch(e){}}
+/* ---------- UI ---------- */
+const canAct=()=>G&&!G.over&&!G.shooting&&!G.stroke&&!G.wait&&(mode=='solo'||G.turn==myIdx());
+function place(x,y){let nx=Math.min(x,BX),dx=nx-BX,dy=y-H/2,d=Math.hypot(dx,dy);if(d>D-R){nx=BX+dx*(D-R)/d;y=H/2+dy*(D-R)/d}
+ if(B.every(b=>b===B[0]||!b.on||Math.hypot(b.x-nx,b.y-y)>2*R+.5)){B[0].x=nx;B[0].y=y}}
+function aimAt(e){if(!canAct())return;au();const x=(e.clientX-offX)/sc,y=(e.clientY-offY)/sc,c=B[0];
+ if(G.inHand&&U.placing)place(x,y);else if(Math.hypot(x-c.x,y-c.y)>14)U.a=Math.atan2(y-c.y,x-c.x)}
+cv.onpointerdown=e=>{U.dn=true;aimAt(e)};cv.onpointermove=e=>{if(U.dn)aimAt(e)};cv.onpointerup=cv.onpointercancel=()=>U.dn=false;
+const pw=$('pow');let pdrag=false;
+function setBar(){$('pf').style.clipPath='inset(0 0 '+(100-U.p*100)+'% 0)';$('pt').textContent=Math.round(U.p*100)}
+function resetP(){U.p=0;setBar()}
+function setP(e){const r=pw.getBoundingClientRect();U.p=Math.max(0,Math.min(1,(e.clientY-r.top)/r.height));setBar()}
+pw.onpointerdown=e=>{if(!canAct())return;pw.setPointerCapture(e.pointerId);pdrag=true;au();setP(e)};
+pw.onpointermove=e=>{if(pdrag)setP(e)};
+pw.onpointerup=e=>{if(!pdrag)return;pdrag=false;setP(e);if(U.p>=.04&&canAct())shoot();else resetP()};
+pw.onpointercancel=()=>{pdrag=false;resetP()};
+function shoot(){au();if(!canAct())return;const c=B[0];G.stroke={t:0,s:{cx:c.x,cy:c.y,a:U.a,p:Math.max(.03,U.p),ox:U.ox,oy:U.oy}};if(navigator.vibrate)navigator.vibrate(12)}
+function spin(){const x=sx2;x.clearRect(0,0,200,200);let g=x.createRadialGradient(80,72,6,100,100,98);g.addColorStop(0,'#fff');g.addColorStop(1,'#b9b9ab');x.fillStyle=g;x.beginPath();x.arc(100,100,96,0,7);x.fill();
+ x.strokeStyle='rgba(0,0,0,.25)';x.lineWidth=2;x.beginPath();x.moveTo(100,8);x.lineTo(100,192);x.moveTo(8,100);x.lineTo(192,100);x.stroke();
+ x.fillStyle='#d4141c';x.strokeStyle='#600';x.lineWidth=3;x.beginPath();x.arc(100+U.ox*96,100-U.oy*96,12,0,7);x.fill();x.stroke()}
+function setS(e){const r=spc.getBoundingClientRect();let x=((e.clientX-r.left)/r.width-.5)*2,y=-((e.clientY-r.top)/r.height-.5)*2;const d=Math.hypot(x,y);if(d>.8){x*=.8/d;y*=.8/d}U.ox=x;U.oy=y;spin()}
+spc.onpointerdown=e=>{spc.setPointerCapture(e.pointerId);au();setS(e)};spc.onpointermove=e=>{if(spc.hasPointerCapture(e.pointerId))setS(e)};
+let ft;function fine(s){clearInterval(ft);if(!s)return;let t=0;ft=setInterval(()=>{if(!canAct())return;t+=.03;U.a+=s*Math.min(.006,.0004+t*.0016)},30)}
+[['fl',-1],['fr',1]].forEach(([i,s])=>{const b=$(i);b.onpointerdown=()=>{au();fine(s)};b.onpointerup=b.onpointerleave=b.onpointercancel=()=>fine(0)});
+$('go').onclick=shoot;
+$('mv').onclick=()=>{U.placing=!U.placing};
+$('sn').onclick=()=>{mute=!mute;$('sn').textContent=mute?'🔇':'🔊'};
+$('res').onclick=()=>{if(!G||G.over||!confirm('Predati frejm?'))return;if(mode=='guest')send({t:'resign'});else{resign(mode=='solo'?G.turn:0);send({t:'sync',s:ser()})}};
+$('again').onclick=()=>{if(mode=='guest')send({t:'again'});else if(mode=='host')hostStart();else begin('solo')};
+$('mk').onclick=()=>{au();hostRoom()};$('jc').onclick=()=>{au();joinRoom($('cd').value)};$('so').onclick=()=>{au();names=[$('nm').value||'Igrač 1','Igrač 2'];cloth=$('cl').value;begin('solo')};
+$('jn').onclick=()=>{au();joinRoom(new URLSearchParams(location.search).get('r'))};
+$('cp').onclick=()=>{navigator.clipboard&&navigator.clipboard.writeText($('li').value);st('Kopirano!')};
+$('sh').onclick=()=>{const l=$('li').value;if(navigator.share)navigator.share({title:'Flash snuker',text:'Dođi na snuker u Flash d.o.o. Goražde!',url:l});else navigator.clipboard.writeText(l)};
+try{$('nm').value=localStorage.getItem('fn')||'';$('nm').oninput=()=>localStorage.setItem('fn',$('nm').value)}catch(e){}
+if(new URLSearchParams(location.search).get('r')){$('hostui').style.display='none';$('codeui').style.display='none';$('jn').style.display='block';st('Pozvan si u Flash snuker klub!')}
+/* ---------- crtanje ---------- */
+function rr(x,a,b,w,h,r){x.beginPath();if(x.roundRect)x.roundRect(a,b,w,h,r);else x.rect(a,b,w,h)}
+function build(){tk=dpr*sc;tbl=document.createElement('canvas');tbl.width=Math.ceil((W+2*F)*tk);tbl.height=Math.ceil((H+2*F)*tk);const x=tbl.getContext('2d');x.scale(tk,tk);x.translate(F,F);
+ let g=x.createLinearGradient(0,-F,0,H+F);g.addColorStop(0,'#74401f');g.addColorStop(.5,'#4a2610');g.addColorStop(1,'#74401f');x.fillStyle=g;rr(x,-F,-F,W+2*F,H+2*F,20);x.fill();
+ x.strokeStyle='rgba(255,255,255,.07)';x.lineWidth=.6;for(let i=0;i<70;i++){const y=-F+Math.random()*(H+2*F);x.beginPath();x.moveTo(-F,y);x.lineTo(W+F,y+(Math.random()-.5)*8);x.stroke()}
+ g=x.createRadialGradient(W/2,H/2,60,W/2,H/2,W*.62);g.addColorStop(0,'#1b8c4e');g.addColorStop(1,'#0b5530');x.fillStyle=g;x.fillRect(-14,-14,W+28,H+28);
+ for(let i=0;i<6000;i++){x.fillStyle=Math.random()<.5?'rgba(255,255,255,.035)':'rgba(0,0,0,.05)';x.fillRect(Math.random()*W,Math.random()*H,1.3,1.3)}
+ g=x.createRadialGradient(W*.45,H*.4,10,W/2,H/2,W*.65);g.addColorStop(0,'rgba(255,255,200,.16)');g.addColorStop(.6,'rgba(255,255,200,0)');g.addColorStop(1,'rgba(0,0,0,.28)');x.fillStyle=g;x.fillRect(0,0,W,H);
+ x.fillStyle='rgba(255,255,255,.07)';x.textAlign='center';x.font='900 70px Georgia,serif';x.fillText('FLASH',418,H/2+8);x.font='22px Georgia,serif';x.fillText('d.o.o. Goražde',418,H/2+38);
+ x.strokeStyle='rgba(255,255,255,.45)';x.lineWidth=1.2;x.beginPath();x.moveTo(BX,0);x.lineTo(BX,H);x.stroke();x.beginPath();x.arc(BX,H/2,D,Math.PI/2,Math.PI*1.5);x.stroke();
+ x.fillStyle='rgba(255,255,255,.5)';for(const k in SP){x.beginPath();x.arc(SP[k][0],SP[k][1],1.8,0,7);x.fill()}
+ const cs=(a,b)=>{x.beginPath();x.moveTo(a+8,0);x.lineTo(b-8,0);x.lineTo(b,-14);x.lineTo(a,-14);x.closePath();x.fillStyle='#0a4a28';x.fill();x.strokeStyle='#18783f';x.lineWidth=1.4;x.stroke()};
+ x.save();cs(30,W/2-24);cs(W/2+24,W-30);x.restore();
+ x.save();x.translate(W,H);x.rotate(Math.PI);cs(30,W/2-24);cs(W/2+24,W-30);x.restore();
+ x.save();x.translate(0,H);x.rotate(-Math.PI/2);cs(30,H-30);x.restore();x.save();x.translate(W,0);x.rotate(Math.PI/2);cs(30,H-30);x.restore();
+ for(const[px,py,r]of PK){x.fillStyle='#2b1809';x.beginPath();x.arc(px,py,r+5,0,7);x.fill();g=x.createRadialGradient(px,py,2,px,py,r+3);g.addColorStop(0,'#000');g.addColorStop(1,'#101510');x.fillStyle=g;x.beginPath();x.arc(px,py,r+2,0,7);x.fill()}}
+const SPR={};function spr(c){const s=document.createElement('canvas');s.width=s.height=72;const x=s.getContext('2d');x.fillStyle=COL[c];x.beginPath();x.arc(36,36,35,0,7);x.fill();return s}
+for(let c=0;c<8;c++)SPR[c]=spr(c);
+const SH=(()=>{const s=document.createElement('canvas');s.width=s.height=72;const x=s.getContext('2d');const g=x.createRadialGradient(25,22,1,36,36,36);g.addColorStop(0,'rgba(255,255,255,1)');g.addColorStop(.1,'rgba(255,255,255,.45)');g.addColorStop(.45,'rgba(0,0,0,0)');g.addColorStop(.85,'rgba(0,0,0,.45)');g.addColorStop(1,'rgba(0,0,0,.75)');x.fillStyle=g;x.beginPath();x.arc(36,36,35,0,7);x.fill();return s})();
+function ball(c,x,y,s,px,py,al){ctx.drawImage(SPR[c],x-s,y-s,2*s,2*s);
+ const cx=Math.cos(px)*Math.cos(py);if(cx>.05){ctx.fillStyle=c==0?'rgba(210,25,35,.9)':'rgba(255,255,255,.55)';ctx.beginPath();ctx.ellipse(x+s*.8*Math.sin(px)*Math.cos(py),y+s*.8*Math.sin(py),s*.2*cx,s*.2*cx*.8,0,0,7);ctx.fill()}
+ ctx.drawImage(SH,x-s,y-s,2*s,2*s)}
+function resize(){dpr=Math.min(2.5,window.devicePixelRatio||1);cw=innerWidth;ch=innerHeight;cv.width=cw*dpr;cv.height=ch*dpr;
+ insets();const aw=cw-186-sal-sar,ah=ch-56-sab;sc=Math.max(.2,Math.min(aw/(W+2*F),ah/(H+2*F)));offX=68+sal+(aw-(W+2*F)*sc)/2+F*sc;offY=40+(ah-(H+2*F)*sc)/2+F*sc;build()}
+let sal=0,sar=0,sab=0;function insets(){try{const d=document.createElement('div');d.style.cssText='position:fixed;left:0;top:0;visibility:hidden;padding:0 env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left)';document.body.appendChild(d);const c=getComputedStyle(d);sar=parseFloat(c.paddingRight)||0;sab=parseFloat(c.paddingBottom)||0;sal=parseFloat(c.paddingLeft)||0;d.remove()}catch(e){}}
+addEventListener('resize',resize);addEventListener('orientationchange',()=>setTimeout(resize,250));document.addEventListener('fullscreenchange',()=>setTimeout(resize,200));
+/* pun ekran + zabrana zuma */
+function fs(){const d=document.documentElement;if(document.fullscreenElement||!d.requestFullscreen)return;d.requestFullscreen({navigationUI:'hide'}).then(()=>{try{screen.orientation.lock('landscape').catch(()=>{})}catch(e){}}).catch(()=>{})}
+addEventListener('pointerdown',fs,{passive:true});
+['gesturestart','gesturechange','gestureend'].forEach(t=>addEventListener(t,e=>e.preventDefault()));
+document.addEventListener('touchmove',e=>{if(e.touches.length>1||!(e.target.closest&&e.target.closest('#lobby')))e.preventDefault()},{passive:false});
+addEventListener('dblclick',e=>e.preventDefault());addEventListener('contextmenu',e=>e.preventDefault());addEventListener('wheel',e=>{if(e.ctrlKey)e.preventDefault()},{passive:false});
+if('serviceWorker' in navigator&&/^https?:$/.test(location.protocol))navigator.serviceWorker.register('sw.js').catch(()=>{});
+function drawCue(){const c=B[0],a=U.a,ca=Math.cos(a),sa=Math.sin(a);let pull=10+U.p*60;if(G.stroke)pull=pull+(2-pull)*Math.min(1,G.stroke.t/.11);
+ const gx=c.x-ca*(R+pull)-sa*(-U.ox*R*.7),gy=c.y-sa*(R+pull)+ca*(-U.ox*R*.7)*-1;
+ const tx=c.x-ca*(R+pull)+(-sa)*U.ox*R*.7,ty=c.y-sa*(R+pull)+ca*U.ox*R*.7,L=330,ex=tx-ca*L,ey=ty-sa*L,px=-sa,py=ca;
+ ctx.fillStyle='rgba(0,0,0,.25)';ctx.beginPath();ctx.moveTo(tx+px*1.8+3,ty+py*1.8+5);ctx.lineTo(tx-px*1.8+3,ty-py*1.8+5);ctx.lineTo(ex-px*5+3,ey-py*5+5);ctx.lineTo(ex+px*5+3,ey+py*5+5);ctx.fill();
+ const g=ctx.createLinearGradient(tx,ty,ex,ey);g.addColorStop(0,'#4a8fe0');g.addColorStop(.02,'#f7f2df');g.addColorStop(.05,'#efd9a0');g.addColorStop(.72,'#b9803c');g.addColorStop(.74,'#2a1a0f');g.addColorStop(1,'#120a05');
+ ctx.fillStyle=g;ctx.beginPath();ctx.moveTo(tx+px*1.7,ty+py*1.7);ctx.lineTo(tx-px*1.7,ty-py*1.7);ctx.lineTo(ex-px*5,ey-py*5);ctx.lineTo(ex+px*5,ey+py*5);ctx.fill()}
+function hud(){ctx.setTransform(dpr,0,0,dpr,0,0);const vg=ctx.createRadialGradient(cw/2,ch/2,Math.min(cw,ch)*.4,cw/2,ch/2,Math.max(cw,ch)*.75);vg.addColorStop(0,'rgba(0,0,0,0)');vg.addColorStop(1,'rgba(0,0,0,.5)');ctx.fillStyle=vg;ctx.fillRect(0,0,cw,ch);
+ if(banner){const k=banner.l/1.7;ctx.save();ctx.globalAlpha=Math.min(1,k*2.5);ctx.textAlign='center';ctx.font='900 '+(30+(1-k)*14)+'px Georgia,serif';ctx.lineWidth=5;ctx.strokeStyle='#000';ctx.strokeText(banner.t,cw/2,ch*.3);ctx.fillStyle='#ffd54a';ctx.fillText(banner.t,cw/2,ch*.3);ctx.restore()}
+ctx.fillStyle='rgba(0,0,0,.6)';ctx.fillRect(0,0,cw,38);ctx.font='bold 15px system-ui';ctx.textBaseline='middle';
+ for(let i=0;i<2;i++){const act=G.turn==i&&!G.over;ctx.textAlign=i?'right':'left';ctx.fillStyle=act?'#ffd54a':'#aab';ctx.fillText((act?'● ':'')+names[i]+'  '+G.score[i],i?cw-12-sar:12+sal,19)}
+ ctx.textAlign='center';ctx.font='12px system-ui';ctx.fillStyle='#cfe';ctx.fillText(`Crvene: ${reds()} · cilj: ${G.phase=='red'?'crvena':G.phase=='col'?'bilo koja boja':NM[G.next]} · serija ${G.brk}`,cw/2,19);
+ if(G.msgT>0&&G.msg){ctx.globalAlpha=Math.min(1,G.msgT);ctx.font='bold 17px system-ui';const w=ctx.measureText(G.msg).width+28;ctx.fillStyle='rgba(0,0,0,.72)';rr(ctx,cw/2-w/2,46,w,30,10);ctx.fill();ctx.fillStyle=/FAUL/.test(G.msg)?'#ff6b5e':'#ffd54a';ctx.fillText(G.msg,cw/2,61);ctx.globalAlpha=1}
+ ctx.font='12px system-ui';ctx.fillStyle='#9ab';let h='';if(G.over)h='';else if(G.wait)h='Sinhronizacija…';else if(G.shooting)h='';else if(canAct())h=G.inHand&&U.placing?'Prevuci bijelu u D, pa dodirni "Postavljam bijelu" za nišan':'Tvoj red: nišani dodirom, odaberi spin, pa povuci traku dolje i pusti';else h='Na redu je '+names[G.turn]+'…';ctx.fillText(h,cw/2,ch-8-sab);
+ if(G.over){ctx.font='900 34px Georgia,serif';ctx.fillStyle='#ffd54a';ctx.shadowColor='#000';ctx.shadowBlur=12;ctx.fillText('Pobjednik: '+names[G.win],cw/2,ch*.45);ctx.shadowBlur=0}
+ $('again').style.display=G.over?'block':'none';const ca=canAct();$('pow').style.opacity=ca?1:.4;$('mv').style.display=G.inHand&&ca?'block':'none';$('mv').textContent=U.placing?'Postavljam → nišan':'Nišanim → postavi'}
+function draw(fd){ctx.setTransform(1,0,0,1,0,0);ctx.fillStyle='#0a0d0b';ctx.fillRect(0,0,cv.width,cv.height);
+ const jx=shake>.2?(Math.random()-.5)*shake:0,jy=shake>.2?(Math.random()-.5)*shake:0;shake*=.9;
+ ctx.setTransform(tk,0,0,tk,dpr*(offX+jx),dpr*(offY+jy));ctx.drawImage(tbl,-F,-F,W+2*F,H+2*F);
+ ctx.fillStyle='rgba(0,0,0,.35)';for(const b of B)if(b.on){ctx.beginPath();ctx.ellipse(b.x+2.5,b.y+3.5,R,R*.9,0,0,7);ctx.fill()}
+ for(const b of B)if(b.on){const v=Math.hypot(b.vx,b.vy);if(v>1100)P.push({x:b.x,y:b.y,vx:0,vy:0,l:.16,m:.16,c:COL[b.c],r:R*.6});ball(b.c,b.x,b.y,R,b.px,b.py)}
+ for(let i=fall.length-1;i>=0;i--){const f=fall[i];f.t+=fd*4;if(f.t>=1){fall.splice(i,1);continue}const x=f.x+(f.px-f.x)*f.t,y=f.y+(f.py-f.y)*f.t,s=R*(1-.6*f.t);ctx.globalAlpha=1-f.t;ball(f.c,x,y,s,0,0);ctx.globalAlpha=1}
+ ctx.globalCompositeOperation='lighter';
+ for(let i=P.length-1;i>=0;i--){const p=P[i];p.l-=fd;if(p.l<=0){P.splice(i,1);continue}p.x+=p.vx*fd;p.y+=p.vy*fd;p.vx*=.96;p.vy*=.96;ctx.globalAlpha=p.l/p.m;
+  if(p.glow){const gr=ctx.createRadialGradient(p.x,p.y,0,p.x,p.y,p.r*(2-p.l/p.m));gr.addColorStop(0,p.c);gr.addColorStop(1,'rgba(0,0,0,0)');ctx.fillStyle=gr;ctx.beginPath();ctx.arc(p.x,p.y,p.r*2,0,7);ctx.fill()}else if(p.ring){p.r+=140*fd;ctx.strokeStyle='#fff';ctx.lineWidth=2;ctx.beginPath();ctx.arc(p.x,p.y,p.r,0,7);ctx.stroke()}else{ctx.fillStyle=p.c;ctx.beginPath();ctx.arc(p.x,p.y,p.r,0,7);ctx.fill()}}
+ ctx.globalAlpha=1;ctx.globalCompositeOperation='source-over';
+ if(G.shooting){const c=B[0];if(c.on&&Math.hypot(c.vx,c.vy)>900)P.push({x:c.x,y:c.y,vx:0,vy:0,l:.22,m:.9,c:'rgba(255,255,255,.35)',r:R*.8})}
+ for(let i=TX.length-1;i>=0;i--){const t=TX[i];t.t+=fd;if(t.t>1.3){TX.splice(i,1);continue}ctx.globalAlpha=Math.min(1,(1.3-t.t)*2);ctx.font='900 '+(26+Math.min(10,t.t*20))+'px Georgia,serif';ctx.textAlign='center';ctx.lineWidth=4;ctx.strokeStyle='#000';ctx.strokeText(t.s,t.x,t.y-t.t*50);ctx.fillStyle=t.c;ctx.fillText(t.s,t.x,t.y-t.t*50)}ctx.globalAlpha=1;
+ if(canAct()||G.stroke)drawCue();
+ hud()}
+let last=0;
+function loop(t){requestAnimationFrame(loop);const fd=Math.min(.05,(t-last)/1000||0);last=t;if(!G)return;
+ if(G.msgT>0)G.msgT-=fd;if(banner){banner.l-=fd;if(banner.l<=0)banner=null}
+ if(G.turn!==lastTurn){if(lastTurn!==null&&!G.over)banner={l:1.7,t:mode=='solo'?names[G.turn]+' je na redu':G.turn==myIdx()?'TVOJ RED':names[G.turn]+' udara'};lastTurn=G.turn}
+ if(G.stroke){G.stroke.t+=fd;if(G.stroke.t>=.11){const s=G.stroke.s;G.stroke=null;send({t:'shot',...s});applyShot(s);resetP()}}
+ if(G.shooting){let acc=fd,n=0;while(acc>0&&n<14){const d=Math.min(DT,acc);step(d);acc-=d;n++}if(!moving())finish()}
+ if(G.wait){G.waitT+=fd;if(G.waitT>6)G.wait=false}
+ draw(fd)}
+spin();resetP();resize();requestAnimationFrame(loop);
+</script></body></html>
