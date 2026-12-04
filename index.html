@@ -45,7 +45,7 @@ button,select,input{font:inherit}
 <input id="nm" class="b" placeholder="Tvoje ime" maxlength="14">
 <div style="display:flex;gap:6px;width:250px"><select id="sv" class="b" style="flex:1;min-width:0"><option value="0">Zvuk kugle: puni tok</option><option value="1">Zvuk kugle: tvrdi tok</option><option value="2">Zvuk kugle: suhi klik</option><option value="3">Zvuk kugle: mekani</option></select><button class="b" id="ts" style="min-width:0;padding:6px 12px">🔊</button></div>
 <div id="hostui" style="display:contents">
-<select id="cl" class="b"><option value="fast">Podloga: brza (profesionalna)</option><option value="mid">Podloga: srednja</option><option value="slow">Podloga: spora (stara)</option></select>
+<div style="display:flex;gap:6px;width:250px"><select id="cl" class="b" style="flex:1;min-width:0"><option value="fast">Podloga: brza</option><option value="mid">Podloga: srednja</option><option value="slow">Podloga: spora</option></select><select id="cm" class="b" style="flex:1;min-width:0"><option value="0">Najava rupe: ne</option><option value="1">Najava rupe: da</option></select></div>
 <button class="b" id="mk">🎱 Napravi sobu i pošalji link</button>
 <button class="b" id="so">Igraj sam (isti telefon)</button></div>
 <button class="b" id="jn" style="display:none">🚪 Uđi u klub</button>
@@ -57,7 +57,7 @@ button,select,input{font:inherit}
 <div id="rot">📱↻<br>Okreni telefon u položeni (landscape) režim</div>
 <script>
 const $=i=>document.getElementById(i),cv=$('c'),ctx=cv.getContext('2d'),spc=$('sp'),sx2=spc.getContext('2d');
-let AIM=1;try{const v=localStorage.getItem('aim2');if(v!==null&&v!=='')AIM=+v}catch(e){}
+let CALL=0;let AIM=1;try{const v=localStorage.getItem('aim2');if(v!==null&&v!=='')AIM=+v}catch(e){}
 const W=1100,H=550,R=8.5,F=34,BX=227,D=90,DT=1/240,MAXV=2400;
 const SP={2:[BX,H/2+D],3:[BX,H/2-D],4:[BX,H/2],5:[W/2,H/2],6:[W*.75,H/2],7:[W-100,H/2]};
 const COL={0:'#f4f4ea',1:'#c8141c',2:'#f2d21b',3:'#1f8f3a',4:'#7a4a1e',5:'#1f5fd0',6:'#ff7fb0',7:'#15151a'};
@@ -65,7 +65,7 @@ const NM={1:'crvena',2:'žuta',3:'zelena',4:'smeđa',5:'plava',6:'roza',7:'crna'
 const CLOTH={fast:{A:55,K:.22},mid:{A:80,K:.34},slow:{A:115,K:.5}};
 const PK=[[0,0,21],[W,0,21],[0,H,21],[W,H,21],[W/2,0,19],[W/2,H,19]];
 let G,B=[],ev,P=[],TX=[],banner=null,lastTurn=null,fall=[],shake=0,mode='solo',names=['Igrač 1','Igrač 2'],cloth='fast',peer,conn,mute=0,dpr=1,cw,ch,sc=1,offX=0,offY=0,tbl,tk=1,AC,CA={A:55,K:.22};
-const U={a:0,p:0,ox:0,oy:0,placing:true,dn:false};
+const U={call:-1,a:0,p:0,ox:0,oy:0,placing:true,dn:false};
 const myIdx=()=>mode=='host'?0:mode=='guest'?1:-1;
 /* ---------- zvuk: sintetizirani zvukovi pravih kugli (modalna sinteza) ---------- */
 let MG,BUF={},act=0,rollG,rollF;
@@ -109,7 +109,7 @@ function mk(c,x,y){const b={c,x,y,vx:0,vy:0,ws:0,ss:0,ax:1,ay:0,on:true,px:Math.
 function rack(){B=[];mk(0,BX-40,H/2-22);const px=SP[6][0]+2*R+.6,dx=Math.sqrt(3)*R+.3;
  for(let r=0;r<5;r++)for(let i=0;i<=r;i++)mk(1,px+r*dx,H/2+(i-r/2)*(2*R+.3));
  for(let c=2;c<=7;c++)mk(c,SP[c][0],SP[c][1])}
-function newGame(){rack();TX=[];banner=null;lastTurn=null;CA=CLOTH[cloth]||CLOTH.fast;P=[];fall=[];G={score:[0,0],turn:0,phase:'red',next:2,brk:0,inHand:true,over:false,win:-1,msg:'Razbijanje: postavi bijelu u D i udari',msgT:4,shooting:false,pend:null,wait:false,waitT:0,stroke:null};U.placing=true;U.a=0;U.ox=U.oy=0;spin();autoAim()}
+function newGame(){rack();U.call=-1;TX=[];banner=null;lastTurn=null;CA=CLOTH[cloth]||CLOTH.fast;P=[];fall=[];G={score:[0,0],turn:0,phase:'red',next:2,brk:0,inHand:true,over:false,win:-1,msg:'Razbijanje: postavi bijelu u D i udari',msgT:4,shooting:false,pend:null,wait:false,waitT:0,stroke:null};U.placing=true;U.a=0;U.ox=U.oy=0;spin();autoAim()}
 const reds=()=>B.filter(b=>b.c==1&&b.on).length;
 const free=(x,y)=>B.every(b=>!b.on||b===B[0]&&0||Math.hypot(b.x-x,b.y-y)>2*R+.5);
 function respot(b){for(const k of [b.c,7,6,5,4,3,2]){const[x,y]=SP[k];if(free(x,y)){b.x=x;b.y=y;b.on=true;b.vx=b.vy=0;return}}
@@ -121,7 +121,7 @@ function cush(b,ax){const n=Math.abs(ax?b.vy:b.vx);
  b.ss*=.4;b.ws*=.7;snd('cu',n)}
 function spark(x,y,n){for(let i=0;i<n;i++){const a=Math.random()*6.283,s=40+Math.random()*120;P.push({x,y,vx:Math.cos(a)*s,vy:Math.sin(a)*s,l:.3,m:.3,c:'#fff',r:1.2})}}
 function burst(x,y,c){for(let i=0;i<24;i++){const a=Math.random()*6.283,s=60+Math.random()*280,l=.5+Math.random()*.5;P.push({x,y,vx:Math.cos(a)*s,vy:Math.sin(a)*s,l,m:l,c,r:2+Math.random()*2.5})}P.push({x,y,vx:0,vy:0,l:.5,m:.5,c:'#fff',r:8,ring:1})}
-function pot(b,k){b.on=false;b.vx=b.vy=b.ws=b.ss=0;const p=PK[k];ev.pots.push(b);if(b===B[0])ev.cueIn=true;snd('pot')}
+function pot(b,k){b.on=false;b.vx=b.vy=b.ws=b.ss=0;const p=PK[k];ev.pots.push(b);b.pk=k;if(b===B[0])ev.cueIn=true;snd('pot')}
 function step(dt){
  for(const b of B){if(!b.on)continue;
   if(b.ws){const d=b.ws*Math.min(1,dt*5);b.vx+=b.ax*d;b.vy+=b.ay*d;b.ws-=d;if(Math.abs(b.ws)<2)b.ws=0}
@@ -138,7 +138,7 @@ function step(dt){
    if(!ev.first&&(i==0))ev.first=q}}}}
 const moving=()=>B.some(b=>b.on&&(b.vx||b.vy||b.ws));
 function applyShot(s){const c=B[0];c.x=s.cx;c.y=s.cy;c.on=true;const v=MAXV*(.015+.985*s.p*s.p),ca=Math.cos(s.a),sa=Math.sin(s.a);
- c.vx=ca*v;c.vy=sa*v;c.ax=ca;c.ay=sa;c.ws=s.oy*v*.5;c.ss=s.ox*v*.6;ev={first:null,pots:[],cueIn:false};
+ c.vx=ca*v;c.vy=sa*v;c.ax=ca;c.ay=sa;c.ws=s.oy*v*.5;c.ss=s.ox*v*.6;ev={first:null,pots:[],cueIn:false,call:s.call};G.shotCall=s.call;
  G.shooting=true;G.inHand=false;U.placing=false;G.wait=false;snd('cue',s.p)}
 /* ---------- pravila ---------- */
 function judge(){const p=G.turn,o=1-p,ph=G.phase,f=ev.first,pots=ev.pots.filter(b=>b.c),cueIn=ev.cueIn;let foul=0,m='';
@@ -155,16 +155,19 @@ function judge(){const p=G.turn,o=1-p,ph=G.phase,f=ev.first,pots=ev.pots.filter(
   G.score[o]+=val;m=`FAUL: ${m} (+${val} za ${names[o]})`;pots.forEach(b=>{if(b.c>1)respot(b)});
   if(cueIn){const c=B[0];c.on=true;c.x=BX-30;c.y=H/2;c.vx=c.vy=0}G.inHand=cueIn;
   G.turn=o;G.brk=0;const was=G.phase;G.phase=reds()?'red':'seq';if(G.phase=='seq'&&was!='seq')G.next=2}
- else if(pots.length){const pts=pots.reduce((s,b)=>s+b.c,0);G.score[p]+=pts;G.brk+=pts;m='+'+pts;
+ else if(CALL&&pots.length&&!pots.some(b=>b.pk===ev.call)){pots.forEach(b=>{if(b.c>1)respot(b)});G.turn=o;G.brk=0;
+  if(ph=='col'){G.phase=reds()?'red':'seq';if(G.phase=='seq')G.next=2}else if(ph=='red'&&!reds()){G.phase='seq';G.next=2}
+  m='LUCKY! '+names[o]+' je na potezu'}
+ else if(pots.length){const sc=CALL?pots.filter(b=>b.pk===ev.call):pots;const pts=sc.reduce((s,b)=>s+b.c,0);G.score[p]+=pts;G.brk+=pts;m='+'+pts;
   if(ph=='red')G.phase='col';
   else if(ph=='col'){pots.forEach(respot);G.phase=reds()?'red':'seq';if(G.phase=='seq')G.next=2}
   else{G.next++;if(G.next>7){if(G.score[0]==G.score[1]){respot(B.find(b=>b.c==7));G.next=7;m='Izjednačeno! Crna se vraća';G.turn=o}else{G.over=true;G.win=G.score[0]>G.score[1]?0:1;m='KRAJ FREJMA'}}}}
- else{G.turn=o;G.brk=0;m='Promašaj';if(ph=='col'){G.phase=reds()?'red':'seq';if(G.phase=='seq')G.next=2}}
+ else{G.turn=o;G.brk=0;m=names[o]+' je na potezu';if(ph=='col'){G.phase=reds()?'red':'seq';if(G.phase=='seq')G.next=2}}
  G.msg=m;G.msgT=4;U.placing=G.inHand;autoAim()}
 function ser(){return{b:B.map(b=>[+b.x.toFixed(2),+b.y.toFixed(2),b.on?1:0]),sc:G.score,tn:G.turn,ph:G.phase,nx:G.next,bk:G.brk,ih:G.inHand,ov:G.over,w:G.win,m:G.msg}}
 function applyState(s){s.b.forEach((a,i)=>{const b=B[i];b.x=a[0];b.y=a[1];b.on=!!a[2];b.vx=b.vy=b.ws=b.ss=0});
  G.score=s.sc;G.turn=s.tn;G.phase=s.ph;G.next=s.nx;G.brk=s.bk;G.inHand=s.ih;G.over=s.ov;G.win=s.w;G.msg=s.m;G.msgT=4;G.wait=false;G.pend=null;U.placing=G.inHand;autoAim()}
-function finish(){G.shooting=false;
+function finish(){G.shooting=false;G.shotCall=-1;U.call=-1;
  if(mode=='guest'){if(G.pend){applyState(G.pend)}else{G.wait=true;G.waitT=0}}
  else{judge();if(mode=='host')send({t:'sync',s:ser()})}}
 function resign(i){G.over=true;G.win=1-i;G.msg=names[i]+' je predao frejm';G.msgT=5}
@@ -182,15 +185,15 @@ function listen(onOpen){clearTimeout(esT);if(es)es.close();es=new EventSource(RE
  es.onmessage=e=>{let d,m;try{d=JSON.parse(e.data)}catch(x){return}if(d.event!='message')return;try{m=JSON.parse(d.message)}catch(x){return}
   if(!m||m.f==me)return;const k=m.f+':'+m.n;if(seen.has(k))return;seen.add(k);onMsg(m)}}
 function onMsg(m){
- if(m.t=='hello'&&mode=='host'){names[1]=m.name||'Gost';if(!joined||curGid<0){joined=true;hostStart()}else{send({t:'start',names,cloth,gid:curGid});send({t:'sync',s:ser()})}}
- else if(m.t=='start'){if(m.gid!==curGid){curGid=m.gid;names=m.names;cloth=m.cloth;clearInterval(helloT);begin('guest')}}
+ if(m.t=='hello'&&mode=='host'){names[1]=m.name||'Gost';if(!joined||curGid<0){joined=true;hostStart()}else{send({t:'start',names,cloth,gid:curGid,call:CALL});send({t:'sync',s:ser()})}}
+ else if(m.t=='start'){if(m.gid!==curGid){curGid=m.gid;names=m.names;cloth=m.cloth;CALL=m.call|0;clearInterval(helloT);begin('guest')}}
  else if(m.t=='shot'){if(G&&!G.shooting&&!G.over)applyShot(m)}
  else if(m.t=='sync'){if(!G)return;if(G.shooting)G.pend=m.s;else applyState(m.s)}
  else if(m.t=='resign'&&mode=='host'){resign(1);send({t:'sync',s:ser()})}
  else if(m.t=='again'&&mode=='host')hostStart()}
-function hostStart(){curGid=gid=Date.now()%1e9;send({t:'start',names,cloth,gid});begin('host')}
+function hostStart(){curGid=gid=Date.now()%1e9;send({t:'start',names,cloth,gid,call:CALL});begin('host')}
 const rnd=()=>Math.random().toString(36).slice(2,8);
-function hostRoom(){names[0]=$('nm').value||'Igrač 1';cloth=$('cl').value;mode='host';joined=false;curGid=-1;room='flash-'+rnd();
+function hostRoom(){names[0]=$('nm').value||'Igrač 1';cloth=$('cl').value;CALL=+$('cm').value;mode='host';joined=false;curGid=-1;room='flash-'+rnd();
  const web=/^https?:$/.test(location.protocol),link=location.origin+location.pathname+'?r='+room;
  $('li').value=web?link:room;$('lk').style.display='block';
  st(web?'Spajam se na relay…':'⚠ Fajl je otvoren lokalno pa link ne radi. Prijatelj može ući s kodom: '+room);
@@ -204,18 +207,20 @@ function begin(m){mode=m;$('lobby').style.display='none';$('again').style.displa
 const canAct=()=>G&&!G.over&&!G.shooting&&!G.stroke&&!G.wait&&(mode=='solo'||G.turn==myIdx());
 function place(x,y){let nx=Math.min(x,BX),dx=nx-BX,dy=y-H/2,d=Math.hypot(dx,dy);if(d>D-R){nx=BX+dx*(D-R)/d;y=H/2+dy*(D-R)/d}
  if(B.every(b=>b===B[0]||!b.on||Math.hypot(b.x-nx,b.y-y)>2*R+.5)){B[0].x=nx;B[0].y=y}}
-let lastP=null,dmode=null;
+let lastP=null,dmode=null,tapS=null;
 const toScr=b=>[offX+b.x*sc,offY+b.y*sc];
-cv.onpointerdown=e=>{if(!canAct())return;au();U.dn=true;const c=B[0],[sx,sy]=toScr(c);
+cv.onpointerdown=e=>{if(!canAct())return;au();U.dn=true;tapS={x:e.clientX,y:e.clientY,m:0};const c=B[0],[sx,sy]=toScr(c);
  if(G.inHand&&Math.hypot(e.clientX-sx,e.clientY-sy)<Math.max(38,R*sc*3.2)){dmode='ball'}
  else{dmode='aim';lastP={a:Math.atan2(e.clientY-sy,e.clientX-sx),x:e.clientX,y:e.clientY,t:e.timeStamp}}};
-cv.onpointermove=e=>{if(!U.dn||!canAct())return;
+cv.onpointermove=e=>{if(!U.dn||!canAct())return;if(tapS)tapS.m=Math.max(tapS.m,Math.hypot(e.clientX-tapS.x,e.clientY-tapS.y));
  if(dmode=='ball'){place((e.clientX-offX)/sc,(e.clientY-offY)/sc);return}
  if(!lastP)return;const c=B[0],[sx,sy]=toScr(c),dx=e.clientX-sx,dy=e.clientY-sy,r=Math.hypot(dx,dy),a=Math.atan2(dy,dx);
  let d=a-lastP.a;if(d>Math.PI)d-=2*Math.PI;if(d<-Math.PI)d+=2*Math.PI;
  const dt=Math.max(1,e.timeStamp-lastP.t),sp=Math.hypot(e.clientX-lastP.x,e.clientY-lastP.y)/dt;
  U.a+=d*Math.min(1,r/90)*Math.min(1,.3+sp);lastP={a,x:e.clientX,y:e.clientY,t:e.timeStamp}};
-cv.onpointerup=cv.onpointercancel=()=>{U.dn=false;lastP=null;dmode=null};
+cv.onpointerup=e=>{if(U.dn&&tapS&&tapS.m<10&&dmode!='ball'&&CALL&&canAct()){let bk=-1,bd=52;PK.forEach((q,k)=>{const d=Math.hypot(tapS.x-(offX+q[0]*sc),tapS.y-(offY+q[1]*sc));if(d<bd){bd=d;bk=k}});if(bk>=0)U.call=bk}
+ U.dn=false;lastP=null;dmode=null;tapS=null};
+cv.onpointercancel=()=>{U.dn=false;lastP=null;dmode=null;tapS=null};
 const pw=$('pow');let pdrag=false;
 function setBar(){$('pf').style.clipPath='inset(0 0 '+(100-U.p*100)+'% 0)';$('pt').textContent=Math.round(U.p*100)}
 function resetP(){U.p=0;setBar()}
@@ -224,7 +229,7 @@ pw.onpointerdown=e=>{if(!canAct())return;pw.setPointerCapture(e.pointerId);pdrag
 pw.onpointermove=e=>{if(pdrag)setP(e)};
 pw.onpointerup=e=>{if(!pdrag)return;pdrag=false;setP(e);if(U.p>=.04&&canAct())shoot();else resetP()};
 pw.onpointercancel=()=>{pdrag=false;resetP()};
-function shoot(){au();if(!canAct())return;const c=B[0];G.stroke={t:0,s:{cx:c.x,cy:c.y,a:U.a,p:Math.max(.03,U.p),ox:U.ox,oy:U.oy}};if(navigator.vibrate)navigator.vibrate(12)}
+function shoot(){au();if(!canAct())return;if(CALL&&U.call<0){G.msg='Najavi rupu: dodirni rupu u koju gađaš';G.msgT=3;resetP();return}const c=B[0];G.stroke={t:0,s:{cx:c.x,cy:c.y,a:U.a,p:Math.max(.03,U.p),ox:U.ox,oy:U.oy,call:U.call}};if(navigator.vibrate)navigator.vibrate(12)}
 function spin(){const x=sx2;x.clearRect(0,0,200,200);let g=x.createRadialGradient(80,72,6,100,100,98);g.addColorStop(0,'#fff');g.addColorStop(1,'#b9b9ab');x.fillStyle=g;x.beginPath();x.arc(100,100,96,0,7);x.fill();
  x.strokeStyle='rgba(0,0,0,.25)';x.lineWidth=2;x.beginPath();x.moveTo(100,8);x.lineTo(100,192);x.moveTo(8,100);x.lineTo(192,100);x.stroke();
  x.fillStyle='#d4141c';x.strokeStyle='#600';x.lineWidth=3;x.beginPath();x.arc(100+U.ox*96,100-U.oy*96,12,0,7);x.fill();x.stroke()}
@@ -239,7 +244,7 @@ $('sn').onclick=()=>{mute=!mute;$('sn').textContent=mute?'🔇':'🔊'};
 $('res').onclick=()=>{if(!G||G.over||!confirm('Predati frejm?'))return;if(mode=='guest')send({t:'resign'});else{resign(mode=='solo'?G.turn:0);send({t:'sync',s:ser()})}};
 $('again').onclick=()=>{if(mode=='guest')send({t:'again'});else if(mode=='host')hostStart();else begin('solo')};
 $('sv').value=SPROF;$('sv').onchange=()=>{setProf(+$('sv').value);demo()};$('ts').onclick=demo;
-$('mk').onclick=()=>{au();hostRoom()};$('jc').onclick=()=>{au();joinRoom($('cd').value)};$('so').onclick=()=>{au();names=[$('nm').value||'Igrač 1','Igrač 2'];cloth=$('cl').value;begin('solo')};
+$('mk').onclick=()=>{au();hostRoom()};$('jc').onclick=()=>{au();joinRoom($('cd').value)};$('so').onclick=()=>{au();names=[$('nm').value||'Igrač 1','Igrač 2'];cloth=$('cl').value;CALL=+$('cm').value;begin('solo')};
 $('jn').onclick=()=>{au();joinRoom(new URLSearchParams(location.search).get('r'))};
 $('cp').onclick=()=>{navigator.clipboard&&navigator.clipboard.writeText($('li').value);st('Kopirano!')};
 $('sh').onclick=()=>{const l=$('li').value;if(navigator.share)navigator.share({title:'Flash snuker',text:'Dođi na snuker u Flash d.o.o. Goražde!',url:l});else navigator.clipboard.writeText(l)};
@@ -302,9 +307,9 @@ function hud(){ctx.setTransform(dpr,0,0,dpr,0,0);const vg=ctx.createRadialGradie
  if(banner){const k=banner.l/1.7;ctx.save();ctx.globalAlpha=Math.min(1,k*2.5);ctx.textAlign='center';ctx.font='900 '+(30+(1-k)*14)+'px Georgia,serif';ctx.lineWidth=5;ctx.strokeStyle='#000';ctx.strokeText(banner.t,cw/2,ch*.3);ctx.fillStyle='#ffd54a';ctx.fillText(banner.t,cw/2,ch*.3);ctx.restore()}
 ctx.fillStyle='rgba(0,0,0,.6)';ctx.fillRect(0,0,cw,38);ctx.font='bold 15px system-ui';ctx.textBaseline='middle';
  for(let i=0;i<2;i++){const act=G.turn==i&&!G.over;ctx.textAlign=i?'right':'left';ctx.fillStyle=act?'#ffd54a':'#aab';ctx.fillText((act?'● ':'')+names[i]+'  '+G.score[i],i?cw-12-sar:12+sal,19)}
- ctx.textAlign='center';ctx.font='12px system-ui';ctx.fillStyle='#cfe';ctx.fillText(`Crvene: ${reds()} · cilj: ${G.phase=='red'?'crvena':G.phase=='col'?'bilo koja boja':NM[G.next]} · serija ${G.brk}`,cw/2,19);
+ ctx.textAlign='center';ctx.font='12px system-ui';ctx.fillStyle='#cfe';ctx.fillText(`Crvene: ${reds()} · cilj: ${G.phase=='red'?'crvena':G.phase=='col'?'bilo koja boja':NM[G.next]} · serija ${G.brk}${CALL?' · najava rupe':''}`,cw/2,19);
  if(G.msgT>0&&G.msg){ctx.globalAlpha=Math.min(1,G.msgT);ctx.font='bold 17px system-ui';const w=ctx.measureText(G.msg).width+28;ctx.fillStyle='rgba(0,0,0,.72)';rr(ctx,cw/2-w/2,46,w,30,10);ctx.fill();ctx.fillStyle=/FAUL/.test(G.msg)?'#ff6b5e':'#ffd54a';ctx.fillText(G.msg,cw/2,61);ctx.globalAlpha=1}
- ctx.font='12px system-ui';ctx.fillStyle='#9ab';let h='';if(G.over)h='';else if(G.wait)h='Sinhronizacija…';else if(G.shooting)h='';else if(canAct())h=G.inHand?'Bijela u ruci: povuci bijelu da je namjestiš u D, a prstom kruži po stolu da okreneš nišan':'Tvoj red: kruži prstom oko bijele da okreneš nišan, spin, pa povuci traku dolje i pusti';else h='Na redu je '+names[G.turn]+'…';ctx.fillText(h,cw/2,ch-8-sab);
+ ctx.font='12px system-ui';ctx.fillStyle='#9ab';let h='';if(G.over)h='';else if(G.wait)h='Sinhronizacija…';else if(G.shooting)h='';else if(canAct())h=G.inHand?'Bijela u ruci: povuci bijelu da je namjestiš u D, a prstom kruži po stolu da okreneš nišan':CALL&&U.call<0?'Najava: dodirni rupu u koju gađaš, pa nišani i povuci traku dolje':'Tvoj red: kruži prstom oko bijele da okreneš nišan, spin, pa povuci traku dolje i pusti';else h='Na redu je '+names[G.turn]+'…';ctx.fillText(h,cw/2,ch-8-sab);
  if(G.over){ctx.font='900 34px Georgia,serif';ctx.fillStyle='#ffd54a';ctx.shadowColor='#000';ctx.shadowBlur=12;ctx.fillText('Pobjednik: '+names[G.win],cw/2,ch*.45);ctx.shadowBlur=0}
  $('again').style.display=G.over?'block':'none';const ca=canAct();$('pow').style.opacity=ca?1:.3;$('sp').style.opacity=ca?1:.25;$('fl').style.opacity=$('fr').style.opacity=ca?1:.25;$('mv').style.display='none'}
 function draw(fd){ctx.setTransform(1,0,0,1,0,0);ctx.fillStyle='#0a0d0b';ctx.fillRect(0,0,cv.width,cv.height);
@@ -319,6 +324,9 @@ function draw(fd){ctx.setTransform(1,0,0,1,0,0);ctx.fillStyle='#0a0d0b';ctx.fill
  ctx.globalAlpha=1;ctx.globalCompositeOperation='source-over';
  
  for(let i=TX.length-1;i>=0;i--){const t=TX[i];t.t+=fd;if(t.t>1.3){TX.splice(i,1);continue}ctx.globalAlpha=Math.min(1,(1.3-t.t)*2);ctx.font='900 '+(26+Math.min(10,t.t*20))+'px Georgia,serif';ctx.textAlign='center';ctx.lineWidth=4;ctx.strokeStyle='#000';ctx.strokeText(t.s,t.x,t.y-t.t*50);ctx.fillStyle=t.c;ctx.fillText(t.s,t.x,t.y-t.t*50)}ctx.globalAlpha=1;
+ if(CALL){const sel=(G.shooting||G.stroke)?(G.shotCall!=null?G.shotCall:-1):U.call;ctx.lineWidth=2;
+  if(sel<0&&canAct()&&!G.stroke&&!G.shooting){ctx.strokeStyle='rgba(255,213,74,.4)';for(const q of PK){ctx.beginPath();ctx.arc(q[0],q[1],q[2]+7,0,7);ctx.stroke()}}
+  if(sel>=0){const q=PK[sel];ctx.strokeStyle='rgba(255,213,74,.95)';ctx.lineWidth=3.5;ctx.beginPath();ctx.arc(q[0],q[1],q[2]+7,0,7);ctx.stroke()}}
  if(AIM>0&&canAct()&&!G.stroke)drawAim();
  if(G.inHand&&canAct()&&!G.stroke){const c=B[0],k=0;ctx.strokeStyle='rgba(255,213,74,.7)';ctx.lineWidth=2;ctx.beginPath();ctx.arc(c.x,c.y,R+4+k*3,0,7);ctx.stroke()}
  if(canAct()||G.stroke)drawCue();
