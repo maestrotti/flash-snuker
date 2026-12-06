@@ -207,6 +207,8 @@ h2{margin:0;font:700 22px Georgia,serif;color:#e8c768}h3{margin:0 0 8px;font:700
  <div class="col">
   <h2>Postavke</h2>
   <div class="fld"><small>Zvuk kugle</small><div class="seg" data-k="snd"><button data-v="0">Puni tok</button><button data-v="1">Tvrdi</button><button data-v="2">Suhi klik</button><button data-v="3">Mekani</button></div></div>
+  <div class="fld"><small>Vrijeme za udarac (i u vježbi)</small><div class="seg" data-k="tl"><button data-v="0">Bez</button><button data-v="30">30 s</button><button data-v="60">60 s</button><button data-v="90">90 s</button></div></div>
+  <div class="fld"><small>Strogo pravilo: faul ako nijedna kugla ne dotakne bandu</small><div class="seg" data-k="nc"><button data-v="0">Isključeno</button><button data-v="1">Uključeno</button></div></div>
   <div class="fld"><small>Ambijent (sala, žamor, aplauz)</small><div class="seg" data-k="amb"><button data-v="1">Uključen</button><button data-v="0">Isključen</button></div></div>
   <div class="fld"><small>Zvuk igre</small><div class="seg" data-k="mute"><button data-v="0">Uključen</button><button data-v="1">Isključen</button></div></div>
   <div class="fld"><small>Pomoć pri nišanu</small><div class="seg" data-k="aim"><button data-v="0">Bez linije</button><button data-v="1">Do kugle</button><button data-v="2">I bijela</button></div></div>
@@ -297,7 +299,7 @@ function cush(b,ax){const n=Math.abs(ax?b.vy:b.vx);
  b.ss*=.4;b.ws*=.7;if(ev&&ev.first)ev.cush=true;snd('cu',n)}
 function spark(x,y,n){for(let i=0;i<n;i++){const a=Math.random()*6.283,s=40+Math.random()*120;P.push({x,y,vx:Math.cos(a)*s,vy:Math.sin(a)*s,l:.3,m:.3,c:'#fff',r:1.2})}}
 function burst(x,y,c){for(let i=0;i<24;i++){const a=Math.random()*6.283,s=60+Math.random()*280,l=.5+Math.random()*.5;P.push({x,y,vx:Math.cos(a)*s,vy:Math.sin(a)*s,l,m:l,c,r:2+Math.random()*2.5})}P.push({x,y,vx:0,vy:0,l:.5,m:.5,c:'#fff',r:8,ring:1})}
-function pot(b,k){b.on=false;b.vx=b.vy=b.ws=b.ss=0;const p=PK[k];ev.pots.push(b);b.pk=k;if(b===B[0])ev.cueIn=true;snd('pot')}
+function pot(b,k){b.on=false;b.vx=b.vy=b.ws=b.ss=0;const p=PK[k];if(b.c)G.prov=(G.prov||0)+b.c;ev.pots.push(b);b.pk=k;if(b===B[0])ev.cueIn=true;snd('pot')}
 function step(dt){
  for(const b of B){if(!b.on)continue;
   if(b.ws){const d=b.ws*Math.min(1,dt*5);b.vx+=b.ax*d;b.vy+=b.ay*d;b.ws-=d;if(Math.abs(b.ws)<2)b.ws=0}
@@ -314,11 +316,11 @@ function step(dt){
   const rv=(p.vx-q.vx)*nx+(p.vy-q.vy)*ny;if(rv>0){const j2=rv*1.96/2;p.vx-=j2*nx;p.vy-=j2*ny;q.vx+=j2*nx;q.vy+=j2*ny;snd('bb',rv);
    if(!ev.first&&(i==0))ev.first=q}}}}
 const moving=()=>B.some(b=>b.on&&(b.vx||b.vy||b.ws));
-function applyShot(s){const c=B[0];c.x=s.cx;c.y=s.cy;c.on=true;G.canMiss=!G.free&&!isSnookered();G.pre=ser();const v=MAXV*(.015+.985*s.p*s.p),ca=Math.cos(s.a),sa=Math.sin(s.a);
+function applyShot(s){const c=B[0];c.x=s.cx;c.y=s.cy;c.on=true;G.prov=0;G.canMiss=!G.free&&!isSnookered();G.pre=ser();const v=MAXV*(.015+.985*s.p*s.p),ca=Math.cos(s.a),sa=Math.sin(s.a);
  c.vx=ca*v;c.vy=sa*v;c.ax=ca;c.ay=sa;c.ws=s.oy*v*.5;c.ss=s.ox*v*.6;ev={first:null,pots:[],cueIn:false,call:s.call};G.shotCall=s.call;
  G.shooting=true;G.inHand=false;U.placing=false;G.wait=false;snd('cue',s.p)}
 /* ---------- pravila ---------- */
-function judge(){const p=G.turn,o=1-p,ph=G.phase,f=ev.first,pots=ev.pots.filter(b=>b.c),cueIn=ev.cueIn;const FB=G.free,isOn=c=>ph=='red'?c==1:ph=='col'?c>1:c==G.next;G.free=false;G.missOpt=false;let foul=0,m='';
+function judge(){const p=G.turn,o=1-p,ph=G.phase,f=ev.first,pots=ev.pots.filter(b=>b.c),cueIn=ev.cueIn;const FB=G.free,isOn=c=>ph=='red'?c==1:ph=='col'?c>1:c==G.next;G.free=false;G.missOpt=false;G.prov=0;let foul=0,m='';
  if(!f){foul=1;m='nijedna kugla nije dodirnuta'}
  else if(!FB&&ph=='red'&&f.c!=1){foul=1;m='prvo treba crvena'}
  else if(!FB&&ph=='col'&&f.c==1){foul=1;m='sad treba boja'}
@@ -330,7 +332,7 @@ function judge(){const p=G.turn,o=1-p,ph=G.phase,f=ev.first,pots=ev.pots.filter(
   if(ph=='red'&&pots.some(b=>b.c!=1)){foul=1;m='boja potopljena umjesto crvene'}
   if(ph=='col'&&(pots.length>1||pots[0].c!=f.c)){foul=1;m='potopljena pogrešna kugla'}
   if(ph=='seq'&&(pots.length>1||pots[0].c!=G.next)){foul=1;m='potopljena pogrešna kugla'}}
- if(!foul&&!pots.length&&!ev.cush){foul=1;m='nijedna kugla nije dotakla bandu'}
+ if(OPT.nc=='1'&&!foul&&!pots.length&&!ev.cush){foul=1;m='nijedna kugla nije dotakla bandu'}
  if(foul){const inv=[...(f?[f.c]:[]),...pots.map(b=>b.c)],val=Math.min(7,Math.max(4,...inv.map(c=>c>1?c:1)));
   G.score[o]+=val;m=`FAUL: ${m} (+${val} za ${names[o]})`;pots.forEach(b=>{if(b.c>1)respot(b)});
   if(cueIn){const c=B[0];c.on=true;c.x=BX-30;c.y=H/2;c.vx=c.vy=0}G.inHand=cueIn;
@@ -381,7 +383,7 @@ const esc=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;'
 const cid=rnd()+rnd();let CHW=0;
 const ME={id:LS.get('fpid',null)||(()=>{const i=rnd()+rnd()+rnd();LS.set('fpid',i);return i})(),name:''};
 try{ME.name=localStorage.getItem('fn')||''}catch(e){}
-const OPT=Object.assign({amb:'1',tl:'0',bo:'1',cloth:'fast',call:'0',tmax:'8',tfmt:'1',tcloth:'fast',tcall:'0',jt:'d'},LS.get('fopt',{}));
+const OPT=Object.assign({nc:'0',amb:'1',tl:'0',bo:'1',cloth:'fast',call:'0',tmax:'8',tfmt:'1',tcloth:'fast',tcall:'0',jt:'d'},LS.get('fopt',{}));
 const saveOpt=()=>LS.set('fopt',OPT);
 const S=Object.assign({m:0,mw:0,f:0,fw:0,best:0,t:0,tw:0},LS.get('fstats',{}));
 const saveS=()=>LS.set('fstats',S);
@@ -454,7 +456,7 @@ function begin(m){mode=m;$('menu').style.display='none';$('endov').style.display
  newGame();hbT=0;lastPeer=Date.now();PEERLOST=false;resize();
  try{document.documentElement.requestFullscreen().then(()=>screen.orientation.lock('landscape')).catch(()=>{});navigator.wakeLock&&navigator.wakeLock.request('screen').catch(()=>{})}catch(e){}}
 function toMenu(){closeMC();G=null;mode='solo';SER=null;TM=null;$('endov').style.display='none';$('pause').style.display='none';show('home')}
-function startSolo(){au();setName();closeMC();names=[ME.name,'Protivnik'];cloth=OPT.cloth;CALL=+OPT.call;TL=0;SER=newSer(1);TM=null;begin('solo')}
+function startSolo(){au();setName();closeMC();names=[ME.name,'Protivnik'];cloth=OPT.cloth;CALL=+OPT.call;TL=+OPT.tl;SER=newSer(1);TM=null;begin('solo')}
 /* kraj frejma / meča */
 function frameEnd(){if(G.ended)return;G.ended=true;SER.fw[G.win]++;if(mode=='solo'){SER.done=true;SER.winner=G.win;onFrameResult();return}
  if(SER.fw[G.win]>=Math.ceil(SER.bo/2)){SER.done=true;SER.winner=G.win}
@@ -674,10 +676,10 @@ ctx.fillStyle='#07100b';ctx.fillRect(0,0,cw,54);ctx.fillStyle='rgba(232,199,104,
   ctx.textAlign=right?'right':'left';ctx.font='bold 14px system-ui';ctx.fillStyle=act?'#ffd54a':'#dfe8e2';ctx.fillText((act?'● ':'')+names[i]+(RX[i]&&RX[i].until>Date.now()?' '+RX[i].e:''),nx,y0+15,sw-64);
   const w=SER?SER.fw[i]:0,need=SER?Math.ceil(SER.bo/2):1;let sub='';if(SER&&SER.bo>1)sub='●'.repeat(w)+'○'.repeat(Math.max(0,need-w));if(act&&G.brk)sub+=(sub?'  ':'')+'serija '+G.brk;
   ctx.font='11px system-ui';ctx.fillStyle='#9fb8a8';ctx.fillText(sub,nx,y0+34,sw-64);
-  ctx.textAlign=right?'left':'right';ctx.font='900 30px Georgia,serif';ctx.fillStyle='#fff';ctx.fillText(G.score[i],sx,y0+bh/2+1)};
+  ctx.textAlign=right?'left':'right';ctx.font='900 30px Georgia,serif';ctx.fillStyle='#fff';ctx.fillText(G.score[i],sx,y0+bh/2+1);if(G.prov&&G.turn==i&&G.shooting){const tw=ctx.measureText(String(G.score[i])).width;ctx.font='bold 15px system-ui';ctx.fillStyle='#7be08f';ctx.fillText('+'+G.prov,right?sx+tw+7:sx-tw-7,y0+bh/2+1)}};
  blk(0,mid-bw/2,false);blk(1,mid+cwid/2,true);
  const cx=mid-cwid/2+4,cwv=cwid-8;ctx.fillStyle='#030806';rr(ctx,cx,y0,cwv,bh,9);ctx.fill();ctx.strokeStyle='rgba(255,179,0,.35)';ctx.lineWidth=1;rr(ctx,cx,y0,cwv,bh,9);ctx.stroke();
- ctx.textAlign='center';ctx.textBaseline='middle';const fe=Math.floor(G.el||0),mm=s=>Math.floor(s/60)+':'+String(s%60).padStart(2,'0'),shotC=TL&&mode!='solo';
+ ctx.textAlign='center';ctx.textBaseline='middle';const fe=Math.floor(G.el||0),mm=s=>Math.floor(s/60)+':'+String(s%60).padStart(2,'0'),shotC=!!TL;
  ctx.font='9px system-ui';ctx.fillStyle='#8a7a4a';ctx.fillText((SER&&SER.bo>1?'FREJM '+SER.frame+' · ':'')+(TM?TM.label.toUpperCase()+' · ':'')+(shotC?'UKUPNO '+mm(fe):'VRIJEME'),mid,y0+8);
  ctx.font='bold 22px ui-monospace,Menlo,monospace';ctx.fillStyle=shotC&&G.tl<=10?'#ff5a4d':'#ffb300';ctx.fillText(shotC?String(Math.ceil(G.tl)):mm(fe),mid,y0+23);
  const cs2=G.free?[1,2,3,4,5,6,7]:G.phase=='red'?[1]:G.phase=='col'?[2,3,4,5,6,7]:[G.next],n=cs2.length,s=5.5,gap=13,red1=!G.free&&G.phase=='red',x0=mid-(n-1)*gap/2-(red1?12:0);
@@ -714,7 +716,7 @@ let last=0;
 function loop(t){requestAnimationFrame(loop);const fd=Math.min(.05,(t-last)/1000||0);last=t;if(!G)return;
  if(G.msgT>0)G.msgT-=fd;if(banner){banner.l-=fd;if(banner.l<=0)banner=null}
  if(!G.over&&!G.paused&&!G.missOpt)G.el=(G.el||0)+fd;
- if(TL&&mode!='solo'&&!G.over&&!G.shooting&&!G.stroke&&!G.wait&&!G.paused&&!G.missOpt){G.tl=Math.max(0,G.tl-fd);if(G.tl<=0&&mode=='host')timeout()}
+ if(TL&&!G.over&&!G.shooting&&!G.stroke&&!G.wait&&!G.paused&&!G.missOpt){G.tl=Math.max(0,G.tl-fd);if(G.tl<=0&&mode!='guest')timeout()}
  if(mode!='solo'){hbT+=fd;if(hbT>8){hbT=0;send({t:'hb'})}PEERLOST=Date.now()-lastPeer>30000;if(G.fpend&&G.over&&!G.shooting){SER=G.fpend;G.fpend=null;onFrameResult()}tliveSend()}
  if(G.stroke){G.stroke.t+=fd;if(G.stroke.t>=.11){const s=G.stroke.s;G.stroke=null;send({t:'shot',...s});applyShot(s);resetP();U.ox=U.oy=0;spin()}}
  if(G.shooting){let acc=fd,n=0;while(acc>0&&n<14){const d=Math.min(DT,acc);step(d);acc-=d;n++}if(!moving())finish()}
