@@ -209,7 +209,7 @@ h2{margin:0;font:700 22px Georgia,serif;color:#e8c768}h3{margin:0 0 8px;font:700
   <div class="fld"><small>Zvuk kugle</small><div class="seg" data-k="snd"><button data-v="0">Puni tok</button><button data-v="1">Tvrdi</button><button data-v="2">Suhi klik</button><button data-v="3">Mekani</button></div></div>
   <div class="fld"><small>Vrijeme za udarac (i u vježbi)</small><div class="seg" data-k="tl"><button data-v="0">Bez</button><button data-v="30">30 s</button><button data-v="60">60 s</button><button data-v="90">90 s</button></div></div>
   <div class="fld"><small>Strogo pravilo: faul ako nijedna kugla ne dotakne bandu</small><div class="seg" data-k="nc"><button data-v="0">Isključeno</button><button data-v="1">Uključeno</button></div></div>
-  <div class="fld"><small>Ambijent (sala, žamor, aplauz)</small><div class="seg" data-k="amb"><button data-v="1">Uključen</button><button data-v="0">Isključen</button></div></div>
+  <div class="fld"><small>Ambijent (žamor sale i aplauz, bez pozadinskog šuma)</small><div class="seg" data-k="amb2"><button data-v="0">Isključen</button><button data-v="1">Uključen</button></div></div>
   <div class="fld"><small>Zvuk igre</small><div class="seg" data-k="mute"><button data-v="0">Uključen</button><button data-v="1">Isključen</button></div></div>
   <div class="fld"><small>Pomoć pri nišanu</small><div class="seg" data-k="aim"><button data-v="0">Bez linije</button><button data-v="1">Do kugle</button><button data-v="2">I bijela</button></div></div>
  </div>
@@ -350,19 +350,19 @@ function judge(){const p=G.turn,o=1-p,ph=G.phase,f=ev.first,pots=ev.pots.filter(
   else{G.next++;if(G.next>7){if(G.score[0]==G.score[1]){respot(B.find(b=>b.c==7));G.next=7;m='Izjednačeno! Crna se vraća';G.turn=o}else{G.over=true;G.win=G.score[0]>G.score[1]?0:1;m='KRAJ FREJMA'}}}}
  else{G.turn=o;G.brk=0;m=names[o]+' je na potezu';if(ph=='col'){G.phase=reds()?'red':'seq';if(G.phase=='seq')G.next=2}}
  G.msg=m;G.msgT=4;G.tl=TL;U.placing=G.inHand;autoAim()}
+function syncOut(){if(mode!='host'||!G)return;G.sv=(G.sv||0)+1;G.syncT=0;G.rs=0;send({t:'sync',s:ser(),v:G.sv})}
 function ser(){return{b:B.map(b=>[+b.x.toFixed(2),+b.y.toFixed(2),b.on?1:0]),sc:G.score,tn:G.turn,ph:G.phase,nx:G.next,bk:G.brk,ih:G.inHand,ov:G.over,w:G.win,m:G.msg,fr:G.free?1:0,mo:G.missOpt?1:0}}
 function applyState(s){s.b.forEach((a,i)=>{const b=B[i];b.x=a[0];b.y=a[1];b.on=!!a[2];b.vx=b.vy=b.ws=b.ss=0});
- G.score=s.sc;G.turn=s.tn;G.phase=s.ph;G.next=s.nx;G.brk=s.bk;G.inHand=s.ih;G.over=s.ov;G.win=s.w;G.msg=s.m;G.msgT=4;G.wait=false;G.pend=null;G.tl=TL;G.free=!!s.fr;G.missOpt=!!s.mo;U.placing=G.inHand;autoAim();if(G.missOpt&&!G.over&&(mode=='solo'||G.turn==myIdx()))missSheet()}
+ G.score=s.sc;G.turn=s.tn;G.phase=s.ph;G.next=s.nx;G.brk=s.bk;G.inHand=s.ih;G.over=s.ov;G.win=s.w;G.msg=s.m;G.msgT=4;G.wait=false;G.pend=null;G.lastShot=null;G.retries=0;G.tl=TL;G.free=!!s.fr;G.missOpt=!!s.mo;U.placing=G.inHand;autoAim();if(G.missOpt&&!G.over&&(mode=='solo'||G.turn==myIdx()))missSheet()}
 function finish(){G.shooting=false;G.shotCall=-1;U.call=-1;
  if(mode=='guest'){if(G.pend){applyState(G.pend)}else{G.wait=true;G.waitT=0}}
- else{judge();if(mode=='host')send({t:'sync',s:ser()});if(G.over)frameEnd();if(G.missOpt&&!G.over&&(mode=='solo'||(mode=='host'&&G.turn==0)))missSheet()}}
+ else{judge();if(mode=='host')syncOut();if(G.over)frameEnd();if(G.missOpt&&!G.over&&(mode=='solo'||(mode=='host'&&G.turn==0)))missSheet()}}
 function resign(i){G.over=true;G.win=1-i;G.msg=names[i]+' je predao frejm';G.msgT=5}
-let AG=null,AMBN=0;const ambOn=()=>OPT.amb!='0';
-function ambStart(){if(AMBN)return;AMBN=1;const rb=mkBuf(3,()=>nz(),.07),rs=AC.createBufferSource();rs.buffer=rb;rs.loop=true;AG=AC.createGain();AG.gain.value=0;rs.connect(AG);AG.connect(MG);rs.start();
- BUF.mur=[mkBuf(3.2,t=>nz()*Math.pow(Math.sin(Math.PI*t/3.2),2),.16),mkBuf(2.4,t=>nz()*Math.pow(Math.sin(Math.PI*t/2.4),2),.2)];
+let AMBN=0;const ambOn=()=>OPT.amb2=='1';
+function ambStart(){if(AMBN)return;AMBN=1; BUF.mur=[mkBuf(3.2,t=>nz()*Math.pow(Math.sin(Math.PI*t/3.2),2),.16),mkBuf(2.4,t=>nz()*Math.pow(Math.sin(Math.PI*t/2.4),2),.2)];
  BUF.app=[mkBuf(2.4,t=>nz()*Math.pow(Math.max(0,Math.sin(t*61)*Math.sin(t*23+1)),2)*ex(t,.9),.4)];
  (function lp(){setTimeout(()=>{if(ambOn()&&!mute&&G)play(pick(BUF.mur),.05+Math.random()*.05,.85+Math.random()*.3,1100);lp()},5000+Math.random()*9000)})();
- setInterval(()=>{if(AG)AG.gain.setTargetAtTime(mute||!ambOn()?0:.02,AC.currentTime,.3)},400)}
+}
 const targets=()=>B.filter(b=>b.on&&b.c&&(G.phase=='red'?b.c==1:G.phase=='col'?b.c>1:b.c==G.next));
 function isSnookered(){const c=B[0],t=targets();if(!t.length)return false;
  for(const o of t){let ok=true;const dx=o.x-c.x,dy=o.y-c.y,d=Math.hypot(dx,dy);if(d<1)continue;const px=-dy/d,py=dx/d;
@@ -374,7 +374,7 @@ function isSnookered(){const c=B[0],t=targets();if(!t.length)return false;
 function missSheet(){if(!G||!G.missOpt)return;sheet('Faul i promašaj',[['Igraj dalje',()=>missPick(0)],['Vrati kugle: '+names[1-G.turn]+' gađa ponovo',()=>missPick(1)]])}
 function missPick(r){if(mode=='guest'){send({t:'missr',r});G.wait=true;G.waitT=0}else missRestore(r)}
 function missRestore(r){const o=G.turn;if(r&&G.pre){const sc=G.score.slice();applyState(G.pre);G.score=sc;G.turn=1-o;G.brk=0;G.free=false;G.missOpt=false;G.msg='Faul i promašaj: '+names[1-o]+' gađa ponovo'}else{G.missOpt=false;G.msg=names[o]+' igra dalje'}
- G.msgT=4;G.tl=TL;U.placing=G.inHand;autoAim();if(mode=='host')send({t:'sync',s:ser()})}
+ G.msgT=4;G.tl=TL;U.placing=G.inHand;autoAim();if(mode=='host')syncOut()}
 
 /* ======= IDENTITET, OPCIJE, STATISTIKA ======= */
 const LS={get(k,d){try{const v=localStorage.getItem(k);return v===null||v===''?d:JSON.parse(v)}catch(e){return d}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}};
@@ -383,7 +383,7 @@ const esc=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;'
 const cid=rnd()+rnd();let CHW=0;
 const ME={id:LS.get('fpid',null)||(()=>{const i=rnd()+rnd()+rnd();LS.set('fpid',i);return i})(),name:''};
 try{ME.name=localStorage.getItem('fn')||''}catch(e){}
-const OPT=Object.assign({nc:'0',amb:'1',tl:'0',bo:'1',cloth:'fast',call:'0',tmax:'8',tfmt:'1',tcloth:'fast',tcall:'0',jt:'d'},LS.get('fopt',{}));
+const OPT=Object.assign({nc:'0',amb2:'0',tl:'0',bo:'1',cloth:'fast',call:'0',tmax:'8',tfmt:'1',tcloth:'fast',tcall:'0',jt:'d'},LS.get('fopt',{}));
 const saveOpt=()=>LS.set('fopt',OPT);
 const S=Object.assign({m:0,mw:0,f:0,fw:0,best:0,t:0,tw:0},LS.get('fstats',{}));
 const saveS=()=>LS.set('fstats',S);
@@ -392,19 +392,21 @@ function noteBrk(){if(G&&G.brk>S.best&&(mode=='solo'||G.turn==myIdx())){S.best=G
 const RELAY='https://ntfy.sh/';
 async function post(topic,body,ka){for(let i=0;i<6;i++){try{const r=await fetch(RELAY+topic,{method:'POST',body,keepalive:!!ka});if(r.ok)return;await sleep(r.status==429?3000:1000)}catch(e){await sleep(1200)}}throw 0}
 class Chan{
- constructor(topic,onmsg,onstat){this.topic=topic;this.onmsg=onmsg;this.onstat=onstat||(()=>{});this.seq=0;this.seen=new Set();this.q=Promise.resolve();this.es=null;this.dead=false;this.opened=false;this.connect()}
+ constructor(topic,onmsg,onstat){this.topic=topic;this.onmsg=onmsg;this.onstat=onstat||(()=>{});this.seq=0;this.seen=new Set();this.q=Promise.resolve();this.es=null;this.dead=false;this.opened=false;this.connect();this.wd=setInterval(()=>{if(this.dead)return;if(Date.now()-this.last>100000||(this.es&&this.es.readyState==2))this.poke(true)},15000)}
+ poke(force){if(this.dead)return;if(force||!this.es||this.es.readyState!=1){try{this.es&&this.es.close()}catch(e){}this.opened=false;this.connect()}}
  connect(){if(this.dead)return;this.onstat('connecting');clearTimeout(this.blk);this.blk=setTimeout(()=>{if(!this.opened&&!this.dead)this.onstat('blocked')},9000);
-  const es=this.es=new EventSource(RELAY+this.topic+'/sse');
-  es.onopen=()=>{this.opened=true;clearTimeout(this.blk);this.onstat('open')};
+  const es=this.es=new EventSource(RELAY+this.topic+'/sse'+(this.lastId?'?since='+this.lastId:this.reconn?'?since=20s':''));this.last=Date.now();
+  es.onopen=()=>{this.opened=true;this.reconn=true;this.last=Date.now();clearTimeout(this.blk);this.onstat('open')};es.addEventListener('keepalive',()=>{this.last=Date.now()});
   es.onerror=()=>{if(this.dead)return;this.onstat('connecting');if(es.readyState==2){setTimeout(()=>{if(!this.dead){this.opened=false;this.connect()}},3000)}};
-  es.onmessage=e=>{let d,m;try{d=JSON.parse(e.data)}catch(x){return}if(d.event!='message')return;try{m=JSON.parse(d.message)}catch(x){return}
+  es.onmessage=e=>{let d,m;this.last=Date.now();try{d=JSON.parse(e.data)}catch(x){return}if(d.event!='message')return;if(d.id)this.lastId=d.id;try{m=JSON.parse(d.message)}catch(x){return}
    if(!m||m.f===cid||(m.to&&m.to!==cid))return;const k=m.f+':'+m.n;if(this.seen.has(k))return;this.seen.add(k);try{this.onmsg(m)}catch(x){console.error(x)}}}
  send(m){m.f=cid;m.n=++this.seq;const body=JSON.stringify(m);this.q=this.q.then(()=>post(this.topic,body)).catch(()=>this.onstat('senderr'))}
- close(){this.dead=true;clearTimeout(this.blk);try{this.es&&this.es.close()}catch(e){}}}
+ close(){this.dead=true;clearTimeout(this.blk);clearInterval(this.wd);try{this.es&&this.es.close()}catch(e){}}}
 let MC=null,TCH=null,NETS='';
 const send=m=>{if(MC)MC.send(m)},tsend=m=>{if(TCH)TCH.send(m)};
 function netStat(s){NETS=s;paintNet();if(s=='senderr'&&G&&mode!='solo'){G.msg='Slanje nije uspjelo – provjeri internet';G.msgT=4}}
 function paintNet(){const t={connecting:'Spajam se na relay…',open:'Povezano ✓',blocked:'Ne mogu do ntfy.sh. Provjeri internet (VPN ili blokator reklama često blokira).',senderr:'Slanje nije uspjelo – provjeri internet'}[NETS]||'';document.querySelectorAll('.net').forEach(e=>e.textContent=t)}
+document.addEventListener('visibilitychange',()=>{if(document.visibilityState=='visible'){lastPeer=Date.now();[MC,TCH].forEach(c=>c&&c.poke());send({t:'hb'})}});
 /* ======= SERIJE FREJMOVA ======= */
 let SER=null,TM=null,room=null,joined=false,curGid=-1,peerId=null,peerPid=null,hostId=null,helloT=null,AUTO=false,lastPeer=0,PEERLOST=false,mRep=false,hbT=0,endNext=0,SCR='home',lastLive=0;
 const newSer=bo=>({bo:+bo||1,fw:[0,0],frame:1,first:0,done:false,winner:-1});
@@ -432,11 +434,11 @@ function onMsg(m){
    if((TM&&m.pid!==TM.pids[1])||(peerPid&&m.pid!==peerPid)){send({t:'full',to:m.f});return}
    peerId=m.f;peerPid=m.pid;lastPeer=Date.now();names[1]=String(m.name||'Gost').slice(0,14);
    send({t:'welcome',to:m.f,host:names[0],bo:SER.bo,cloth,call:CALL,tl:TL});
-   if(curGid<0){joined=true;paintWait();if(AUTO)hostStart()}else{send({t:'start',names,cloth,gid:curGid,call:CALL,tl:TL,ser:SER,tm:TM});send({t:'sync',s:ser()})}
+   if(curGid<0){joined=true;paintWait();if(AUTO)hostStart()}else{send({t:'start',names,cloth,gid:curGid,call:CALL,tl:TL,ser:SER,tm:TM});syncOut()}
    return}
   if(m.f!==peerId)return;lastPeer=Date.now();
-  if(m.t=='shot'){if(G&&!G.shooting&&!G.over)applyShot(m)}
-  else if(m.t=='resign'){if(G&&!G.over){resign(1);send({t:'sync',s:ser()});frameEnd()}}
+  if(m.t=='shot'){if(G&&!G.shooting&&!G.over&&m.sid!==G.lastSid){G.lastSid=m.sid;applyShot(m)}}
+  else if(m.t=='resign'){if(G&&!G.over){resign(1);syncOut();frameEnd()}}
   else if(m.t=='again'){if(SER&&SER.done&&!TM)newSeries()}
   else if(m.t=='bye')peerLeft();
   else if(m.t=='emo')showRx(1,m.e);else pc(m)}
@@ -445,8 +447,8 @@ function onMsg(m){
   if(m.t=='welcome'){hostId=m.f;lastPeer=Date.now();names[0]=String(m.host||'Domaćin').slice(0,14);SER=newSer(m.bo);cloth=m.cloth;CALL=m.call|0;TL=m.tl|0;stopHello();showJoinMsg('Domaćin: '+names[0]+'. Čekam da započne meč…',true);return}
   if(hostId&&m.f!==hostId)return;lastPeer=Date.now();
   if(m.t=='start'){hostId=m.f;if(m.gid!==curGid){curGid=m.gid;names=m.names;cloth=m.cloth;CALL=m.call|0;TL=m.tl|0;SER=m.ser;if(m.tm)TM=m.tm;stopHello();begin('guest')}}
-  else if(m.t=='shot'){if(G&&!G.shooting&&!G.over)applyShot(m)}
-  else if(m.t=='sync'){if(!G)return;if(G.shooting)G.pend=m.s;else applyState(m.s)}
+  else if(m.t=='shot'){if(G&&!G.shooting&&!G.over&&m.sid!==G.lastSid){G.lastSid=m.sid;applyShot(m)}}
+  else if(m.t=='sync'){if(!G)return;send({t:'ack',v:m.v});if(G.shooting)G.pend=m.s;else applyState(m.s)}
   else if(m.t=='fend'){if(G)G.fpend=m.ser}
   else if(m.t=='bye')peerLeft();
   else if(m.t=='emo')showRx(0,m.e);else pc(m)}}
@@ -468,7 +470,7 @@ function onFrameResult(){
  else if(mode=='host'){const tok=SER.tok=Date.now();setTimeout(()=>{if(SER&&SER.tok==tok&&G&&G.over&&!SER.done&&mode=='host'){SER.frame++;SER.first=(SER.frame-1)%2;hostStart()}},6000)}
  if(TM&&mode=='host')tliveSend(true);
  endNext=Date.now()+6000;paintEnd()}
-function paintEnd(){snd('app');const e=$('endov');e.style.display='flex';const w=G.win,done=SER.done,B2=$('eo-b');B2.innerHTML='';
+function paintEnd(){if(ambOn())snd('app');const e=$('endov');e.style.display='flex';const w=G.win,done=SER.done,B2=$('eo-b');B2.innerHTML='';
  const btn=(l,f,c)=>{const x=document.createElement('button');x.className=c||'sec';x.textContent=l;x.onclick=f;B2.appendChild(x)};
  $('eo-c').textContent='';
  if(mode=='solo'){$('eo-t').textContent='Frejm završen';$('eo-s').textContent=names[w]+' pobjeđuje';$('eo-m').textContent=names[0]+' '+G.score[0]+' : '+G.score[1]+' '+names[1];btn('Nova partija',()=>startSolo(),'pri');btn('Glavni meni',toMenu);return}
@@ -478,7 +480,7 @@ function paintEnd(){snd('app');const e=$('endov');e.style.display='flex';const w
   if(TM)btn('Nazad na turnir',toDash,'pri');else{btn(mode=='host'?'Revanš':'Traži revanš',()=>{if(mode=='host')newSeries();else{send({t:'again'});$('eo-c').textContent='Čekam domaćina…'}},'pri');btn('Glavni meni',()=>{if(MC&&!SER.left)send({t:'bye'});toMenu()})}}
  else{$('eo-t').textContent='Frejm '+SER.frame+' pripada: '+names[w];$('eo-s').textContent=sc;$('eo-m').textContent=names[0]+' '+G.score[0]+' : '+G.score[1]+' '+names[1]+' · '+BOTXT(SER.bo)}}
 function peerLeft(){if(!G||SER.done)return;const me=myIdx();SER.done=true;SER.winner=me;SER.left=true;SER.fw[me]=Math.max(SER.fw[me],Math.ceil(SER.bo/2));G.over=true;G.win=me;G.ended=true;G.counted=0;G.msg='Protivnik je napustio meč';onFrameResult();if(mode=='host')send({t:'fend',ser:SER})}
-function resignFrame(){if(!G||G.over)return;if(mode=='guest')send({t:'resign'});else{resign(mode=='solo'?G.turn:0);if(mode=='host')send({t:'sync',s:ser()});frameEnd()}}
+function resignFrame(){if(!G||G.over)return;if(mode=='guest')send({t:'resign'});else{resign(mode=='solo'?G.turn:0);if(mode=='host')syncOut();frameEnd()}}
 function leaveMatch(){if(!G){toMenu();return}
  if((mode=='host'||mode=='guest')&&SER&&!SER.done){send({t:'bye'});if(TM){const opp=1-myIdx();reportResult({t:'tres',mid:TM.mid,w:TM.pids[opp],fw:SER.fw.slice()})}}
  if(TM)toDash();else toMenu()}
@@ -509,7 +511,7 @@ function tbroadcast(){T.ver++;tsave();tsend({t:'tstate',T});onTState()}
 function applyResult(mid,w,fw){if(!isOrg())return;const m=findM(mid);if(!m||m.w||!m.a||!m.b||(w!==m.a&&w!==m.b))return;
  m.w=w;m.fw=(Array.isArray(fw)&&fw.length==2)?[+fw[0]||0,+fw[1]||0]:m.fw;advance();delete LIVE[mid];tbroadcast()}
 function reportResult(msg){pendRes.push(msg);tsend(msg);if(isOrg())applyResult(msg.mid,msg.w,msg.fw)}
-function tliveSend(force){if(!TM||mode!='host'||!G)return;const n=Date.now();if(!force&&n-lastLive<8000)return;lastLive=n;tsend({t:'tlive',mid:TM.mid,fw:SER.fw,sc:G.score,fr:SER.frame})}
+function tliveSend(force){if(!TM||mode!='host'||!G)return;const n=Date.now();if(!force&&n-lastLive<20000)return;lastLive=n;tsend({t:'tlive',mid:TM.mid,fw:SER.fw,sc:G.score,fr:SER.frame})}
 function tconnect(){if(TCH){TCH.close();TCH=null}tOpened=false;clearInterval(tHB);
  const code=T?T.code:tj.code;
  TCH=new Chan('flasht-'+code,onT,s=>{netStat(s);if(s=='open'&&!tOpened){tOpened=true;if(isOrg())tbroadcast();else{tsend({t:'tjoin',pid:ME.id,name:ME.name});tsend({t:'treq',pid:ME.id})}}});
@@ -717,8 +719,10 @@ function loop(t){requestAnimationFrame(loop);const fd=Math.min(.05,(t-last)/1000
  if(G.msgT>0)G.msgT-=fd;if(banner){banner.l-=fd;if(banner.l<=0)banner=null}
  if(!G.over&&!G.paused&&!G.missOpt)G.el=(G.el||0)+fd;
  if(TL&&!G.over&&!G.shooting&&!G.stroke&&!G.wait&&!G.paused&&!G.missOpt){G.tl=Math.max(0,G.tl-fd);if(G.tl<=0&&mode!='guest')timeout()}
- if(mode!='solo'){hbT+=fd;if(hbT>8){hbT=0;send({t:'hb'})}PEERLOST=Date.now()-lastPeer>30000;if(G.fpend&&G.over&&!G.shooting){SER=G.fpend;G.fpend=null;onFrameResult()}tliveSend()}
- if(G.stroke){G.stroke.t+=fd;if(G.stroke.t>=.11){const s=G.stroke.s;G.stroke=null;send({t:'shot',...s});applyShot(s);resetP();U.ox=U.oy=0;spin()}}
+ if(mode=='host'&&G.sv>(G.ackV||0)&&!G.shooting&&!G.stroke&&(G.rs||0)<8){G.syncT=(G.syncT||0)+fd;if(G.syncT>3){G.syncT=0;G.rs=(G.rs||0)+1;send({t:'sync',s:ser(),v:G.sv})}}
+ if(mode=='guest'&&G.lastShot){G.shotAge+=fd;if(G.shotAge>5){G.shotAge=0;send({t:'shot',...G.lastShot});if(++G.retries>4)G.lastShot=null}}
+ if(mode!='solo'){hbT+=fd;if(hbT>25){hbT=0;send({t:'hb'})}PEERLOST=Date.now()-lastPeer>75000;if(G.fpend&&G.over&&!G.shooting){SER=G.fpend;G.fpend=null;onFrameResult()}tliveSend()}
+ if(G.stroke){G.stroke.t+=fd;if(G.stroke.t>=.11){const s=G.stroke.s;G.stroke=null;s.sid=Date.now();send({t:'shot',...s});G.lastShot=s;G.shotAge=0;G.retries=0;applyShot(s);resetP();U.ox=U.oy=0;spin()}}
  if(G.shooting){let acc=fd,n=0;while(acc>0&&n<14){const d=Math.min(DT,acc);step(d);acc-=d;n++}if(!moving())finish()}
  rollUpd();
  if(G.wait){G.waitT+=fd;if(G.waitT>6)G.wait=false}
@@ -765,10 +769,11 @@ function pc(m){if(!G)return;
  if(m.t=='preq')sheet('Protivnik traži pauzu',[['Prihvati',()=>{send({t:'pans',ok:1});setPause(1)}],['Odbij',()=>send({t:'pans',ok:0})]]);
  else if(m.t=='pans'){if(m.ok)setPause(1);else toast('Protivnik je odbio pauzu')}
  else if(m.t=='chat')chatIn(m);
+ else if(m.t=='ack')G.ackV=Math.max(G.ackV||0,m.v|0);
  else if(m.t=='pend')setPause(0);
  else if(m.t=='missr'&&mode=='host'&&G.missOpt)missRestore(m.r)}
 function timeout(){if(G.over||G.shooting||G.paused)return;const o=1-G.turn;G.turn=o;G.brk=0;G.tl=TL;if(G.phase=='col'){G.phase=reds()?'red':'seq';if(G.phase=='seq')G.next=2}
- G.msg='Vrijeme je isteklo: '+names[o]+' je na potezu';G.msgT=4;U.placing=G.inHand;autoAim();send({t:'sync',s:ser()})}
+ G.msg='Vrijeme je isteklo: '+names[o]+' je na potezu';G.msgT=4;U.placing=G.inHand;autoAim();syncOut()}
 $('p-go').onclick=()=>$('pause').style.display='none';
 $('p-sn').onclick=()=>{mute=mute?0:1;$('sn').textContent=mute?'🔇':'🔊';$('p-sn').textContent=mute?'🔇 Zvuk: isključen':'🔊 Zvuk: uključen'};
 $('p-rs').onclick=()=>{$('pause').style.display='none';sheet('Predati frejm?',[['Da, predaj',resignFrame],['Ne',null]])};
