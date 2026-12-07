@@ -239,7 +239,7 @@ const SP={2:[BX,H/2+D],3:[BX,H/2-D],4:[BX,H/2],5:[W/2,H/2],6:[W*.75,H/2],7:[W-10
 const COL={0:'#f4f4ea',1:'#c8141c',2:'#f2d21b',3:'#1f8f3a',4:'#7a4a1e',5:'#1f5fd0',6:'#ff7fb0',7:'#15151a'};
 const NM={1:'crvena',2:'žuta',3:'zelena',4:'smeđa',5:'plava',6:'roza',7:'crna'};
 const CLOTH={fast:{A:55,K:.22},mid:{A:80,K:.34},slow:{A:115,K:.5}};
-const PK=[[0,0,15],[W,0,15],[0,H,15],[W,H,15],[W/2,0,14],[W/2,H,14]],KN=[[19,0],[0,19],[W-19,0],[W,19],[0,H-19],[19,H],[W-19,H],[W,H-19],[W/2-15,0],[W/2+15,0],[W/2-15,H],[W/2+15,H]];
+const PK=[[0,0,17],[W,0,17],[0,H,17],[W,H,17],[W/2,0,16],[W/2,H,16]],KN=[[22,0],[0,22],[W-22,0],[W,22],[0,H-22],[22,H],[W-22,H],[W,H-22],[W/2-17.5,0],[W/2+17.5,0],[W/2-17.5,H],[W/2+17.5,H]];
 let G,B=[],ev,P=[],TX=[],banner=null,lastTurn=null,fall=[],shake=0,mode='solo',names=['Igrač 1','Igrač 2'],cloth='fast',peer,conn,mute=0,dpr=1,cw,ch,sc=1,offX=0,offY=0,tbl,tk=1,AC,CA={A:55,K:.22};
 const U={call:-1,a:0,p:0,ox:0,oy:0,placing:true,dn:false};
 const myIdx=()=>mode=='host'?0:mode=='guest'?1:-1;
@@ -293,7 +293,7 @@ function respot(b){for(const k of [b.c,7,6,5,4,3,2]){const[x,y]=SP[k];if(free(x,
  const[sx,sy]=SP[b.c]||SP[7];for(let x=sx;x<=W-R;x+=1)if(free(x,sy)){b.x=x;b.y=sy;b.on=true;b.vx=b.vy=0;return}
  for(let x=sx;x>R;x-=2)if(free(x,sy)){b.x=x;b.y=sy;b.on=true;b.vx=b.vy=0;return}}
 /* ---------- fizika ---------- */
-const zx=x=>x<19||x>W-19||Math.abs(x-W/2)<15,zy=y=>y<19||y>H-19;
+const zx=x=>x<22||x>W-22||Math.abs(x-W/2)<17.5,zy=y=>y<22||y>H-22;
 function cush(b,ax){const n=Math.abs(ax?b.vy:b.vx);
  if(ax){b.vy=-b.vy*.78;b.vx*=.98;b.vx+=b.ss*.2*(b.y<H/2?1:-1);b.ay=-b.ay}else{b.vx=-b.vx*.78;b.vy*=.98;b.vy+=b.ss*.2*(b.x<W/2?-1:1);b.ax=-b.ax}
  b.ss*=.4;b.ws*=.7;if(ev&&ev.first)ev.cush=true;snd('cu',n)}
@@ -307,9 +307,9 @@ function step(dt){
   b.x+=b.vx*dt;b.y+=b.vy*dt;b.px+=b.vx*dt/R;b.py+=b.vy*dt/R;
   if(b.y<R&&!zx(b.x)){b.y=R;if(b.vy<0)cush(b,1)}else if(b.y>H-R&&!zx(b.x)){b.y=H-R;if(b.vy>0)cush(b,1)}
   if(b.x<R&&!zy(b.y)){b.x=R;if(b.vx<0)cush(b,0)}else if(b.x>W-R&&!zy(b.y)){b.x=W-R;if(b.vx>0)cush(b,0)}
-  for(const q of KN){const dx=b.x-q[0],dy=b.y-q[1],d=Math.hypot(dx,dy),mm=R+1.6;if(d<mm&&d>0){const nx=dx/d,ny=dy/d;b.x=q[0]+nx*mm;b.y=q[1]+ny*mm;const vn=b.vx*nx+b.vy*ny;if(vn<0){b.vx-=1.6*vn*nx;b.vy-=1.6*vn*ny;snd('cu',-vn)}}}
+  for(const q of KN){const dx=b.x-q[0],dy=b.y-q[1],d=Math.hypot(dx,dy),mm=R+1.6;if(d<mm&&d>0){const nx=dx/d,ny=dy/d;b.x=q[0]+nx*mm;b.y=q[1]+ny*mm;const vn=b.vx*nx+b.vy*ny;if(vn<0){b.vx-=1.4*vn*nx;b.vy-=1.4*vn*ny;snd('cu',-vn)}}}
   let k=-1,bd=1e9;for(let i=0;i<6;i++){const d=Math.hypot(b.x-PK[i][0],b.y-PK[i][1]);if(d<bd){bd=d;k=i}}
-  const pu=Math.min(b.x,W-b.x),pv=Math.min(b.y,H-b.y);if((pu+pv<17&&pu<30&&pv<30)||(Math.abs(b.x-W/2)<15&&(b.y<2||b.y>H-2))||b.x<-2||b.x>W+2||b.y<-2||b.y>H+2)pot(b,k)}
+  const pu=Math.min(b.x,W-b.x),pv=Math.min(b.y,H-b.y);if((pu+pv<21&&pu<30&&pv<30)||(Math.abs(b.x-W/2)<17.5&&(b.y<5||b.y>H-5))||b.x<-2||b.x>W+2||b.y<-2||b.y>H+2)pot(b,k)}
  for(let i=0;i<B.length;i++){const p=B[i];if(!p.on)continue;for(let j=i+1;j<B.length;j++){const q=B[j];if(!q.on)continue;
   const dx=q.x-p.x,dy=q.y-p.y;if(Math.abs(dx)>2*R||Math.abs(dy)>2*R)continue;const d=Math.hypot(dx,dy);if(d>=2*R||d==0)continue;
   const nx=dx/d,ny=dy/d,ov=2*R-d;p.x-=nx*ov/2;p.y-=ny*ov/2;q.x+=nx*ov/2;q.y+=ny*ov/2;
@@ -627,9 +627,9 @@ function build(){tk=dpr*sc;tbl=document.createElement('canvas');tbl.width=Math.c
  x.strokeStyle='rgba(255,255,255,.45)';x.lineWidth=1.2;x.beginPath();x.moveTo(BX,0);x.lineTo(BX,H);x.stroke();x.beginPath();x.arc(BX,H/2,D,Math.PI/2,Math.PI*1.5);x.stroke();
  x.fillStyle='rgba(255,255,255,.5)';for(const k in SP){x.beginPath();x.arc(SP[k][0],SP[k][1],1.8,0,7);x.fill()}
  const cs=(a,b)=>{x.beginPath();x.moveTo(a+8,0);x.lineTo(b-8,0);x.lineTo(b,-14);x.lineTo(a,-14);x.closePath();x.fillStyle='#0a4a28';x.fill();x.strokeStyle='#18783f';x.lineWidth=1.4;x.stroke()};
- x.save();cs(19,W/2-15);cs(W/2+15,W-19);x.restore();
- x.save();x.translate(W,H);x.rotate(Math.PI);cs(19,W/2-15);cs(W/2+15,W-19);x.restore();
- x.save();x.translate(0,H);x.rotate(-Math.PI/2);cs(19,H-19);x.restore();x.save();x.translate(W,0);x.rotate(Math.PI/2);cs(19,H-19);x.restore();
+ x.save();cs(22,W/2-17.5);cs(W/2+17.5,W-22);x.restore();
+ x.save();x.translate(W,H);x.rotate(Math.PI);cs(22,W/2-17.5);cs(W/2+17.5,W-22);x.restore();
+ x.save();x.translate(0,H);x.rotate(-Math.PI/2);cs(22,H-22);x.restore();x.save();x.translate(W,0);x.rotate(Math.PI/2);cs(22,H-22);x.restore();
  x.fillStyle='#efe6c8';const dm=(a,b)=>{x.beginPath();x.moveTo(a,b-3.4);x.lineTo(a+2.3,b);x.lineTo(a,b+3.4);x.lineTo(a-2.3,b);x.fill()};for(let i=1;i<8;i++)if(i!=4){dm(W*i/8,-24);dm(W*i/8,H+24)}for(let i=1;i<4;i++){dm(-24,H*i/4);dm(W+24,H*i/4)}
  for(const[px,py,r]of PK){x.fillStyle='#2b1809';x.beginPath();x.arc(px,py,r+3,0,7);x.fill();g=x.createRadialGradient(px,py,2,px,py,r+1);g.addColorStop(0,'#000');g.addColorStop(1,'#101510');x.fillStyle=g;x.beginPath();x.arc(px,py,r,0,7);x.fill()}}
 const SPR={};function spr(c){const s=document.createElement('canvas');s.width=s.height=72;const x=s.getContext('2d');x.fillStyle=COL[c];x.beginPath();x.arc(36,36,35,0,7);x.fill();return s}
@@ -638,7 +638,7 @@ const SH=(()=>{const s=document.createElement('canvas');s.width=s.height=72;cons
 function ball(c,x,y,s,px,py,al){ctx.drawImage(SPR[c],x-s,y-s,2*s,2*s);
  ctx.drawImage(SH,x-s,y-s,2*s,2*s)}
 function resize(){dpr=Math.min(2.5,window.devicePixelRatio||1);cw=innerWidth;ch=innerHeight;cv.width=cw*dpr;cv.height=ch*dpr;
- insets();const aw=cw-186-CHW-sal-sar,ah=ch-78-sab;sc=Math.max(.2,Math.min(aw/(W+2*F),ah/(H+2*F)));offX=68+sal+(aw-(W+2*F)*sc)/2+F*sc;offY=54+(ah-(H+2*F)*sc)/2+F*sc;build()}
+ insets();const FE=16,aw=cw-186-CHW-sal-sar,ah=ch-70-sab;sc=Math.max(.2,Math.min(aw/(W+2*FE),ah/(H+2*FE)));offX=68+sal+(aw-(W+2*FE)*sc)/2+FE*sc;offY=50+(ah-(H+2*FE)*sc)/2+FE*sc;build()}
 let sal=0,sar=0,sab=0;function insets(){try{const d=document.createElement('div');d.style.cssText='position:fixed;left:0;top:0;visibility:hidden;padding:0 env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left)';document.body.appendChild(d);const c=getComputedStyle(d);sar=parseFloat(c.paddingRight)||0;sab=parseFloat(c.paddingBottom)||0;sal=parseFloat(c.paddingLeft)||0;d.remove()}catch(e){}}
 addEventListener('resize',()=>{if(document.activeElement&&document.activeElement.id=='ch-in')return;resize()});addEventListener('orientationchange',()=>setTimeout(resize,250));document.addEventListener('fullscreenchange',()=>setTimeout(resize,200));
 /* pun ekran + zabrana zuma */
